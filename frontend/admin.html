@@ -1,0 +1,941 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style id="mb-code-iframe-style">
+  html, body { margin: 0; width: 100%; min-height: 100%; }
+  html { --uiWidth: 100% !important; --uiHeight: 100% !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+</style>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>管理后台｜山海行</title>
+<meta content="山海行管理后台：景点、攻略与产品维护，用户内容审核，评论治理与基础统计。" name="description">
+<script src="js\tailwindcss.js"></script>
+<script src="js\iconify-icon.min.js"></script>
+  <script src="js\mdi-icons.js"></script>
+<script src="js\api.js"></script>
+<script src="js\site.js"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: '#F6F2E9',
+            cream: '#FFFCF6',
+            ink: '#12312E',
+            pine: '#0E5A52',
+            moss: '#6F8F7C',
+            coral: '#E9663F',
+            sun: '#F0C264',
+            line: '#E4DDCF'
+          },
+          fontFamily: {
+            display: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 24px 70px -36px rgba(18,49,46,.4)',
+            card: '0 14px 34px -24px rgba(18,49,46,.28)'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-sand font-sans text-ink antialiased">
+<div class="bg-ink text-[11px] tracking-wide text-cream/70">
+<div class="mx-auto flex h-9 max-w-[1240px] items-center justify-between px-6">
+<p class="flex items-center gap-2">
+<iconify-icon class="text-[14px] text-sun" icon="mdi:compass-rose"></iconify-icon>
+        山海行 · 把假期过成故事
+      </p>
+<div class="flex items-center gap-6">
+<span class="hidden items-center gap-1.5 sm:flex">
+<iconify-icon class="text-[13px]" icon="mdi:shield-account-outline"></iconify-icon>
+          管理后台 · 管理员
+        </span>
+<a class="transition hover:text-sun" href="profile.html">个人中心</a>
+<a class="transition hover:text-sun" data-admin-logout="" href="login.html">退出登录</a>
+<a class="transition hover:text-sun" href="home.html">返回前台</a>
+</div>
+</div>
+</div>
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-sand/95 backdrop-blur-md">
+<div class="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6">
+<a aria-label="山海行首页" class="flex items-center gap-3" href="home.html">
+<span class="grid h-10 w-10 place-items-center rounded-full bg-pine text-cream">
+<iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon>
+</span>
+<span class="flex flex-col">
+<span class="font-display text-[22px] font-bold leading-none tracking-[0.16em]">山海行</span>
+<span class="mt-1 text-[8px] font-medium uppercase tracking-[0.3em] text-ink/45">Platform Console</span>
+</span>
+</a>
+<nav class="-mx-1 hidden items-center gap-1 text-[14px] font-medium text-ink/60 lg:flex">
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="home.html">首页</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="destinations.html">目的地</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="guides.html">攻略游记</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="booking.html">预订服务</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="profile.html">我的行程</a>
+<a class="relative inline-flex h-full min-h-[44px] items-center px-3 py-3 text-ink after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-coral" href="admin.html">管理后台</a>
+</nav>
+<div class="flex items-center gap-3">
+<span class="hidden h-9 items-center gap-2 rounded-full border border-coral/40 bg-coral/10 px-3 text-[10px] font-semibold text-coral sm:flex" data-admin-badge="">
+<iconify-icon class="text-[14px]" icon="mdi:shield-account-outline"></iconify-icon>
+          管理员
+        </span>
+<a class="flex h-10 items-center gap-2 rounded-full bg-pine px-4 text-[12px] font-semibold text-cream transition hover:bg-ink" href="profile.html">
+<span class="grid h-6 w-6 place-items-center rounded-full bg-[#D1A27F] text-[8px] text-white">管</span>
+          平台管理员
+        </a>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-[1240px] px-6 pb-20 pt-7">
+<div class="flex flex-wrap items-end justify-between gap-5">
+<div>
+<div class="flex items-center gap-2 text-[10px] text-ink/40">
+<a class="hover:text-pine" href="home.html">首页</a>
+<iconify-icon class="text-[12px]" icon="mdi:chevron-right"></iconify-icon>
+<span class="text-ink/65">运营 · 管理后台</span>
+</div>
+<p class="mb-3 mt-6 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-coral"><span class="h-px w-7 bg-coral"></span>平台管理</p>
+<h1 class="font-display text-[40px] font-semibold leading-tight">让每一条内容，<span class="text-pine">都值得被看到</span></h1>
+<p class="mt-3 max-w-[620px] text-[12px] leading-7 text-ink/55">维护景点、攻略与酒店门票产品，审核用户发布的游记和评论，并查看基础使用与订单数据。</p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<a class="flex h-10 items-center gap-2 rounded-full border border-line bg-cream px-4 text-[10px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" href="insights.html">
+<iconify-icon class="text-[15px]" icon="mdi:chart-line"></iconify-icon>流量看板
+</a>
+<button class="flex h-10 items-center gap-2 rounded-full bg-pine px-4 text-[10px] font-semibold text-cream transition hover:bg-ink" id="exportData" type="button">
+<iconify-icon class="text-[15px]" icon="mdi:tray-arrow-down"></iconify-icon>导出本期报表
+</button>
+</div>
+</div>
+<div class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>注册用户</span><iconify-icon class="text-[18px] text-pine" icon="mdi:account-group-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="users">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:shield-account-outline"></iconify-icon>含管理员账号</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>目的地</span><iconify-icon class="text-[18px] text-moss" icon="mdi:map-marker-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="destinations">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:image-multiple-outline"></iconify-icon>含未上架条目</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>攻略</span><iconify-icon class="text-[18px] text-pine" icon="mdi:book-open-page-variant-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="guides">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:account-edit-outline"></iconify-icon>官方与用户投稿</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>游记</span><iconify-icon class="text-[18px] text-coral" icon="mdi:post-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="posts">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:pen-outline"></iconify-icon>用户发布记录</p>
+</div>
+</div>
+<div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>评论</span><iconify-icon class="text-[18px] text-moss" icon="mdi:comment-text-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="comments">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:message-outline"></iconify-icon>全站评论总数</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>订单</span><iconify-icon class="text-[18px] text-pine" icon="mdi:receipt-text-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="orders">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:calendar-check-outline"></iconify-icon>累计创建订单</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>待处理订单</span><iconify-icon class="text-[18px] text-coral" icon="mdi:clipboard-clock-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-stat="pendingOrders">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:alert-outline"></iconify-icon>状态为待支付</p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>营收（模拟支付）</span><iconify-icon class="text-[18px] text-sun" icon="mdi:cash-multiple"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-revenue="amount">¥0</p>
+<p class="mt-2 text-[9px] text-ink/40"><span data-revenue="count">0</span> 笔已支付 · 客单价 <span data-revenue="avg">¥0</span></p>
+<p class="mt-1 text-[8px] leading-4 text-ink/35" data-revenue="note">金额为模拟支付累计，不涉及真实资金</p>
+</div>
+</div>
+<div class="mt-4 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+<section class="rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="font-display text-[21px] font-semibold">最近订单</h2>
+<p class="mt-1 text-[9px] text-ink/40">按创建时间倒序，最多 8 条；金额均为模拟支付。</p>
+</div>
+<span class="rounded-full bg-sand px-2.5 py-1 text-[8px] font-semibold text-ink/45">模拟交易</span>
+</div>
+<div class="mt-4 overflow-x-auto" data-list="recentOrders"></div>
+</section>
+<section class="rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="font-display text-[21px] font-semibold">最近注册用户</h2>
+<p class="mt-1 text-[9px] text-ink/40">最新 6 位注册用户。</p>
+</div>
+<a class="text-[9px] font-semibold text-pine transition hover:text-coral" data-goto-tab="users" href="#adminTabs">查看全部</a>
+</div>
+<div class="mt-4 overflow-x-auto" data-list="recentUsers"></div>
+</section>
+</div>
+<div class="mt-7 flex flex-wrap gap-2 rounded-full border border-line bg-cream p-1" id="adminTabs">
+<button class="admin-tab h-9 rounded-full bg-pine px-4 text-[10px] font-semibold text-cream transition" data-panel="destinations" type="button">目的地</button>
+<button class="admin-tab h-9 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-panel="guides" type="button">攻略</button>
+<button class="admin-tab h-9 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-panel="posts" type="button">游记</button>
+<button class="admin-tab h-9 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-panel="users" type="button">用户</button>
+<button class="admin-tab h-9 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-panel="notices" type="button">公告</button>
+</div>
+<div class="mt-4 rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+<section data-admin-panel="destinations">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[21px] font-semibold">目的地维护</h2><p class="mt-1 text-[9px] text-ink/40">维护封面、价格与上下架状态；已有订单的目的地不能删除，建议改为下线。</p></div>
+<div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="destinations" placeholder="搜索目的地名称" type="search"><button class="flex h-9 items-center gap-1 rounded-full bg-pine px-3 text-[9px] font-semibold text-cream" data-add="destinations" type="button"><iconify-icon icon="mdi:plus"></iconify-icon>新增目的地</button></div>
+</div>
+<div class="mt-4" data-list="destinations"></div>
+</section>
+<section class="hidden" data-admin-panel="guides">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[21px] font-semibold">攻略维护</h2><p class="mt-1 text-[9px] text-ink/40">官方攻略与用户投稿统一维护；下线后前台不再展示。</p></div>
+<div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="guides" placeholder="搜索攻略标题" type="search"></div>
+</div>
+<div class="mt-4" data-list="guides"></div>
+</section>
+<section class="hidden" data-admin-panel="posts">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[21px] font-semibold">游记维护</h2><p class="mt-1 text-[9px] text-ink/40">用户发布的旅行记录，可设为公开、隐藏或直接删除。</p></div>
+<div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="posts" placeholder="搜索游记标题" type="search"></div>
+</div>
+<div class="mt-4" data-list="posts"></div>
+</section>
+<section class="hidden" data-admin-panel="users">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[21px] font-semibold">用户管理</h2><p class="mt-1 text-[9px] text-ink/40">搜索用户名 / 昵称 / 邮箱，调整角色与账号状态；不能修改自己的账号。</p></div>
+<div class="flex items-center gap-2"><input class="h-9 w-52 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-user-search="" placeholder="搜索用户名 / 昵称 / 邮箱" type="search"><button class="flex h-9 items-center gap-1 rounded-full border border-line bg-cream px-3 text-[9px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" data-user-reload="" type="button"><iconify-icon icon="mdi:refresh"></iconify-icon>刷新</button></div>
+</div>
+<div class="mt-4" data-list="users"></div>
+</section>
+<section class="hidden" data-admin-panel="notices">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[21px] font-semibold">公告管理</h2><p class="mt-1 text-[9px] text-ink/40">前台公告栏内容；重要提醒会以警示色展示。</p></div>
+<button class="flex h-9 items-center gap-1 rounded-full bg-pine px-3 text-[9px] font-semibold text-cream" data-add="notices" type="button"><iconify-icon icon="mdi:plus"></iconify-icon>新增公告</button>
+</div>
+<div class="mt-4" data-list="notices"></div>
+</section>
+</div>
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" id="adminModal">
+<div class="max-h-[86vh] w-full max-w-[560px] overflow-y-auto rounded-[24px] border border-line bg-cream p-5 shadow-soft sm:p-6">
+<div class="flex items-start justify-between gap-3">
+<h2 class="font-display text-[19px] font-semibold" id="adminModalTitle">编辑</h2>
+<button aria-label="关闭" class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink/50 transition hover:border-coral hover:text-coral" data-modal-close="" type="button"><iconify-icon class="text-[15px]" icon="mdi:close"></iconify-icon></button>
+</div>
+<form class="mt-4" id="adminModalForm" novalidate="">
+<div class="grid gap-3 sm:grid-cols-2" id="adminModalBody"></div>
+<p class="mt-3 hidden text-[9px] leading-5 text-[#8A6A1E]" id="adminModalHint"></p>
+<div class="mt-5 flex items-center justify-end gap-2">
+<button class="h-10 rounded-full border border-line px-4 text-[10px] font-semibold text-ink/60 transition hover:border-ink/30" data-modal-close="" type="button">取消</button>
+<button class="h-10 rounded-full bg-pine px-5 text-[10px] font-semibold text-cream transition hover:bg-ink" id="adminModalSubmit" type="submit">保存</button>
+</div>
+</form>
+</div>
+</div>
+<div class="mt-7 rounded-[24px] border border-dashed border-coral/40 bg-[#FDF4F0] p-5">
+<div class="flex flex-wrap items-start gap-3">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-coral/15 text-coral"><iconify-icon class="text-[20px]" icon="mdi:robot-happy-outline"></iconify-icon></span>
+<div class="min-w-0 flex-1">
+<div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-[17px] font-semibold">AI 行程助手</h2><span class="rounded-full bg-coral px-2 py-0.5 text-[8px] font-semibold text-white">扩展功能 · 即将上线</span></div>
+<p class="mt-1.5 text-[9px] leading-5 text-ink/50">上线后管理员可配置推荐模型与内容池，用户输入目的地、天数和偏好即可获得参考行程。当前版本仅作功能占位，不提供实际对话能力。</p>
+</div>
+</div>
+</div>
+</main>
+<footer class="border-t border-line bg-cream">
+<div class="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-6 py-7 text-[10px] text-ink/45">
+<p class="flex items-center gap-2"><iconify-icon class="text-[15px] text-pine" icon="mdi:compass-rose"></iconify-icon>山海行 · 管理后台（数据来自本机 Node API，金额为模拟交易）</p>
+<div class="flex flex-wrap items-center gap-4"><a class="hover:text-pine" href="home.html">返回前台首页</a><a class="hover:text-pine" href="insights.html">流量看板</a><a class="hover:text-pine" href="profile.html">个人中心</a></div>
+</div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var SH = window.SH;
+  if (!SH || !SH.API || !SH.site) return;
+  if (!SH.site.guard('admin')) return;
+
+  /* ------------------------------ 常量 ------------------------------ */
+  var REGIONS = { southwest: '西南', east: '华东', south: '华南', northwest: '西北', north: '华北' };
+  var CATEGORIES = { nature: '自然风光', culture: '人文古迹', outdoor: '户外徒步', island: '海岛度假' };
+  var ORDER_STATUS = { pending: '待支付', paid: '已支付', cancelled: '已取消', refunded: '已退款' };
+  var GUIDE_TYPE = { guide: '攻略', story: '游记' };
+  var GUIDE_STATUS = { published: '已发布', hidden: '已下线' };
+  var POST_STATUS = { draft: '草稿', published: '已发布', hidden: '已隐藏' };
+  var USER_ROLE = { user: '普通用户', admin: '管理员' };
+  var USER_STATUS = { active: '正常', banned: '已禁用' };
+  var NOTICE_LEVEL = { info: '通知', warn: '重要提醒' };
+  var NOTICE_STATUS = { online: '展示中', offline: '已下线' };
+  var DEST_STATUS = { online: '上架中', offline: '已下架' };
+
+  var state = {
+    overview: null,
+    destinations: [],
+    guides: [],
+    posts: [],
+    users: [],
+    notices: [],
+    filter: { destinations: '', guides: '', posts: '', users: '' }
+  };
+  var modal = { root: null, form: null, body: null, title: null, hint: null, submit: null, onSave: null };
+
+  /* ------------------------------ 工具 ------------------------------ */
+  function $(selector, root) { return (root || document).querySelector(selector); }
+  function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
+  function esc(value) { return SH.esc(value === null || value === undefined ? '' : value); }
+  function num(value) { return Number(value || 0).toLocaleString('zh-CN'); }
+  function pick(map, key) { return map[key] || key || ''; }
+  function setText(selector, text) { all(selector).forEach(function (node) { node.textContent = text; }); }
+  function optionsOf(map) { return Object.keys(map).map(function (key) { return { value: key, label: map[key] }; }); }
+  function selectOptions(map, current) {
+    return Object.keys(map).map(function (key) {
+      return '<option value="' + esc(key) + '"' + (String(key) === String(current) ? ' selected' : '') + '>' + esc(map[key]) + '</option>';
+    }).join('');
+  }
+  function findById(list, id) {
+    for (var index = 0; index < list.length; index += 1) {
+      if (Number(list[index].id) === Number(id)) return list[index];
+    }
+    return null;
+  }
+  function fail(error, prefix) {
+    SH.toast((prefix ? prefix + '：' : '') + (error && error.message ? error.message : '请求失败'), 'error');
+  }
+
+  var BADGE = {
+    on: 'rounded-full bg-[#E7F0E8] px-2 py-1 text-[8px] font-semibold text-pine',
+    off: 'rounded-full bg-sand px-2 py-1 text-[8px] font-semibold text-ink/45',
+    warn: 'rounded-full bg-[#FBEFD8] px-2 py-1 text-[8px] font-semibold text-[#8A6A1E]'
+  };
+  function badge(text, tone) {
+    return '<span class="' + (BADGE[tone] || BADGE.off) + '">' + esc(text) + '</span>';
+  }
+
+  function table(name, heads, rows, empty) {
+    var host = $('[data-list="' + name + '"]');
+    if (!host) return;
+    var head = '<thead><tr class="border-b border-line text-[8px] uppercase tracking-wider text-ink/40">' + heads.map(function (label, index) {
+      return '<th class="px-3 py-2 font-semibold' + (index === heads.length - 1 ? ' text-right' : '') + '">' + esc(label) + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = rows.length ? rows.map(function (cells) {
+      return '<tr class="border-b border-line/70 align-middle transition hover:bg-sand/50">' + cells.map(function (cell, index) {
+        return '<td class="px-3 py-2.5' + (index === cells.length - 1 ? ' text-right' : '') + '">' + cell + '</td>';
+      }).join('') + '</tr>';
+    }).join('') : '<tr><td class="px-3 py-8 text-center text-[9px] text-ink/40" colspan="' + heads.length + '">' + esc(empty || '暂无数据') + '</td></tr>';
+    host.innerHTML = '<table class="w-full min-w-[640px] text-left text-[10px]">' + head + '<tbody>' + body + '</tbody></table>';
+  }
+
+  function cover(item) {
+    var color = /^#[0-9a-fA-F]{3,8}$/.test(String(item.theme_color || '')) ? item.theme_color : '#789A8B';
+    var src = item.cover_image ? SH.img(item.cover_image) : '';
+    return '<span class="inline-block h-9 w-12 overflow-hidden rounded-[8px] align-middle" style="background:' + esc(color) + '">' +
+      (src ? '<img alt="" class="h-full w-full object-cover" onerror="this.remove()" src="' + esc(src) + '">' : '') + '</span>';
+  }
+
+  function actions(id, items) {
+    return '<div class="flex justify-end gap-1.5">' + items.map(function (item) {
+      return '<button class="h-7 rounded-full border border-line px-2.5 text-[8px] ' +
+        (item.danger ? 'text-ink/40 transition hover:border-coral hover:text-coral' : 'text-ink/55 transition hover:border-pine hover:text-pine') +
+        '" data-act="' + item.act + '" data-id="' + id + '" type="button">' + esc(item.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ------------------------------ 概览 ------------------------------ */
+  function renderOverview() {
+    var overview = state.overview || {};
+    var counts = overview.counts || {};
+    ['users', 'destinations', 'guides', 'posts', 'comments', 'orders', 'pendingOrders'].forEach(function (key) {
+      setText('[data-stat="' + key + '"]', num(counts[key]));
+    });
+    var revenue = overview.revenue || {};
+    setText('[data-revenue="amount"]', SH.money(revenue.paidAmount));
+    setText('[data-revenue="count"]', num(revenue.paidCount));
+    setText('[data-revenue="avg"]', SH.money(revenue.avgAmount));
+    setText('[data-revenue="note"]', revenue.note || '金额为模拟支付累计，不涉及真实资金');
+
+    table('recentOrders', ['订单号', '内容', '用户', '金额', '状态', '时间'], (overview.recentOrders || []).map(function (row) {
+      return [
+        '<span class="text-ink/50">' + esc(row.order_no) + '</span>',
+        '<span class="font-semibold">' + esc(row.title) + '</span>',
+        esc(row.display_name),
+        SH.money(row.amount),
+        badge(pick(ORDER_STATUS, row.status), row.status === 'paid' ? 'on' : (row.status === 'pending' ? 'warn' : 'off')),
+        '<span class="text-ink/40">' + esc(SH.fmtDate(row.created_at, true)) + '</span>'
+      ];
+    }), '暂无订单');
+
+    table('recentUsers', ['用户', '角色', '注册时间'], (overview.recentUsers || []).map(function (user) {
+      return [
+        '<span class="font-semibold">' + esc(user.display_name || user.username) + '</span> <span class="text-ink/35">@' + esc(user.username) + '</span>',
+        badge(user.role === 'admin' ? '管理员' : '普通用户', user.role === 'admin' ? 'warn' : 'off'),
+        '<span class="text-ink/40">' + esc(SH.fmtDate(user.created_at)) + '</span>'
+      ];
+    }), '暂无用户');
+  }
+
+  /* ------------------------------ 列表 ------------------------------ */
+  function renderDestinations() {
+    var keyword = state.filter.destinations.trim().toLowerCase();
+    var rows = state.destinations.filter(function (item) {
+      if (!keyword) return true;
+      return (String(item.name) + String(item.slug) + String(item.subtitle)).toLowerCase().indexOf(keyword) > -1;
+    }).map(function (item) {
+      return [
+        cover(item),
+        '<div class="min-w-0"><p class="text-[11px] font-semibold">' + esc(item.name) + (Number(item.featured) ? ' <span class="ml-1 rounded-full bg-sun/25 px-1.5 py-0.5 text-[7px] font-semibold text-[#8A6A1E]">推荐</span>' : '') + '</p><p class="mt-0.5 text-[8px] text-ink/35">/' + esc(item.slug) + ' · 更新于 ' + esc(SH.fmtDate(item.updated_at)) + '</p></div>',
+        esc(pick(REGIONS, item.region)),
+        esc(pick(CATEGORIES, item.category)),
+        SH.money(item.price_from),
+        esc(item.rating),
+        badge(pick(DEST_STATUS, item.status), item.status === 'online' ? 'on' : 'off'),
+        actions(item.id, [{ act: 'destination-edit', label: '编辑' }, { act: 'destination-delete', label: '删除', danger: true }])
+      ];
+    });
+    table('destinations', ['封面', '名称', '地区', '分类', '价格', '评分', '状态', '操作'], rows, keyword ? '没有匹配的目的地' : '暂无目的地');
+  }
+
+  function renderGuides() {
+    var keyword = state.filter.guides.trim().toLowerCase();
+    var rows = state.guides.filter(function (item) {
+      if (!keyword) return true;
+      return (String(item.title) + String(item.author_name) + String(item.destination_name)).toLowerCase().indexOf(keyword) > -1;
+    }).map(function (item) {
+      return [
+        '<div class="min-w-0"><p class="text-[11px] font-semibold">' + esc(item.title) + '</p><p class="mt-0.5 max-w-[420px] truncate text-[8px] text-ink/40">' + esc(item.excerpt || '') + '</p></div>',
+        esc(item.author_name || '—'),
+        esc(item.destination_name || '未关联'),
+        badge(pick(GUIDE_TYPE, item.guide_type), 'off'),
+        badge(pick(GUIDE_STATUS, item.status), item.status === 'published' ? 'on' : 'off'),
+        num(item.read_count),
+        actions(item.id, [{ act: 'guide-edit', label: '编辑' }, { act: 'guide-delete', label: '删除', danger: true }])
+      ];
+    });
+    table('guides', ['标题', '作者', '目的地', '类型', '状态', '阅读', '操作'], rows, keyword ? '没有匹配的攻略' : '暂无攻略');
+  }
+
+  function renderPosts() {
+    var keyword = state.filter.posts.trim().toLowerCase();
+    var rows = state.posts.filter(function (item) {
+      if (!keyword) return true;
+      return (String(item.title) + String(item.author_name) + String(item.tags)).toLowerCase().indexOf(keyword) > -1;
+    }).map(function (item) {
+      return [
+        '<div class="min-w-0"><p class="text-[11px] font-semibold">' + esc(item.title) + '</p><p class="mt-0.5 text-[8px] text-ink/35">' + esc(SH.fmtDate(item.created_at, true)) + '</p></div>',
+        esc(item.author_name || '—'),
+        esc(item.destination_name || '未关联'),
+        '<span class="text-ink/45">' + esc(item.tags || '—') + '</span>',
+        num(item.views),
+        badge(pick(POST_STATUS, item.status), item.status === 'published' ? 'on' : (item.status === 'draft' ? 'warn' : 'off')),
+        actions(item.id, [{ act: 'post-edit', label: '编辑' }, { act: 'post-delete', label: '删除', danger: true }])
+      ];
+    });
+    table('posts', ['标题', '作者', '目的地', '标签', '浏览', '状态', '操作'], rows, keyword ? '没有匹配的游记' : '暂无游记');
+  }
+
+  function renderUsers() {
+    var rows = state.users.map(function (user) {
+      return [
+        '<div class="flex items-center gap-2"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E4DDCF] text-[11px]">' + esc(user.avatar || '🌿') + '</span><span class="min-w-0"><span class="block text-[11px] font-semibold">' + esc(user.display_name || user.username) + '</span><span class="block text-[8px] text-ink/35">@' + esc(user.username) + '</span></span></div>',
+        '<div class="min-w-0"><p class="text-[9px]">' + esc(user.email || '—') + '</p><p class="mt-0.5 text-[8px] text-ink/35">' + esc(user.city || '未填写') + '</p></div>',
+        '<select class="h-7 rounded-full border border-line bg-white px-2 text-[9px] text-ink/70 outline-none focus:border-pine" data-user-role="' + user.id + '">' + selectOptions(USER_ROLE, user.role) + '</select>',
+        '<select class="h-7 rounded-full border border-line bg-white px-2 text-[9px] text-ink/70 outline-none focus:border-pine" data-user-status="' + user.id + '">' + selectOptions(USER_STATUS, user.status) + '</select>',
+        '<span class="text-ink/40">' + esc(SH.fmtDate(user.created_at)) + '</span>',
+        '<span class="text-ink/50">' + num(user.order_count) + ' 单 / ' + num(user.post_count) + ' 帖</span>'
+      ];
+    });
+    table('users', ['用户', '联系方式', '角色', '状态', '注册时间', '订单 / 帖子'], rows, '暂无用户');
+  }
+
+  function renderNotices() {
+    var rows = state.notices.map(function (item) {
+      return [
+        '<div class="min-w-0"><p class="text-[11px] font-semibold">' + esc(item.title) + '</p><p class="mt-0.5 max-w-[460px] truncate text-[8px] text-ink/40">' + esc(item.content || '') + '</p></div>',
+        badge(pick(NOTICE_LEVEL, item.level), item.level === 'warn' ? 'warn' : 'off'),
+        badge(pick(NOTICE_STATUS, item.status), item.status === 'online' ? 'on' : 'off'),
+        '<span class="text-ink/40">' + esc(SH.fmtDate(item.created_at, true)) + '</span>',
+        actions(item.id, [{ act: 'notice-edit', label: '编辑' }, { act: 'notice-delete', label: '删除', danger: true }])
+      ];
+    });
+    table('notices', ['标题 / 内容', '级别', '状态', '创建时间', '操作'], rows, '暂无公告');
+  }
+
+  /* ------------------------------ 加载 ------------------------------ */
+  function loadOverview() {
+    return SH.API.adminOverview().then(function (data) {
+      state.overview = data || null;
+      renderOverview();
+    }).catch(function (error) { fail(error, '概览'); });
+  }
+  function loadDestinations() {
+    return SH.API.adminDestinations().then(function (data) {
+      state.destinations = (data && data.items) || [];
+      renderDestinations();
+    }).catch(function (error) { fail(error, '目的地'); });
+  }
+  function loadGuides() {
+    return SH.API.adminGuides().then(function (data) {
+      state.guides = (data && data.items) || [];
+      renderGuides();
+    }).catch(function (error) { fail(error, '攻略'); });
+  }
+  function loadPosts() {
+    return SH.API.adminPosts().then(function (data) {
+      state.posts = (data && data.items) || [];
+      renderPosts();
+    }).catch(function (error) { fail(error, '游记'); });
+  }
+  function loadUsers() {
+    return SH.API.adminUsers(state.filter.users.trim() || undefined).then(function (data) {
+      state.users = (data && data.items) || [];
+      renderUsers();
+    }).catch(function (error) { fail(error, '用户'); });
+  }
+  function loadNotices() {
+    return SH.API.adminNotices().then(function (data) {
+      state.notices = (data && data.items) || [];
+      renderNotices();
+    }).catch(function (error) { fail(error, '公告'); });
+  }
+
+  /* ------------------------------ 弹窗 ------------------------------ */
+  function fieldHtml(field, values) {
+    var value = values && values[field.key] !== undefined && values[field.key] !== null ? String(values[field.key]) : '';
+    var base = 'h-10 w-full rounded-[12px] border border-line bg-white px-3 text-[11px] text-ink outline-none focus:border-pine';
+    var wrap = '<div class="block' + (field.wide ? ' sm:col-span-2' : '') + '"><span class="mb-1 block text-[9px] font-semibold text-ink/50">' + esc(field.label) + '</span>';
+    var control;
+    if (field.type === 'textarea') {
+      control = '<textarea class="' + base + ' min-h-[92px] py-2 leading-5' + (field.readonly ? ' bg-sand/60' : '') + '" data-field="' + field.key + '" placeholder="' + esc(field.placeholder || '') + '"' + (field.readonly ? ' readonly' : '') + '>' + esc(value) + '</textarea>';
+    } else if (field.type === 'select') {
+      control = '<select class="' + base + '" data-field="' + field.key + '">' + (field.options || []).map(function (option) {
+        return '<option value="' + esc(option.value) + '"' + (String(option.value) === value ? ' selected' : '') + '>' + esc(option.label) + '</option>';
+      }).join('') + '</select>';
+    } else if (field.type === 'checkbox') {
+      control = '<label class="flex h-10 items-center gap-2 rounded-[12px] border border-line bg-white px-3 text-[10px] text-ink/65"><input class="h-4 w-4 accent-pine" data-field="' + field.key + '" type="checkbox"' + (value === '1' || value === 'true' ? ' checked' : '') + '>' + esc(field.checkboxLabel || '是') + '</label>';
+    } else {
+      control = '<input class="' + base + '" data-field="' + field.key + '" type="' + (field.type === 'number' ? 'number' : 'text') + '"' + (field.type === 'number' ? ' min="0" step="0.01"' : '') + ' value="' + esc(value) + '" placeholder="' + esc(field.placeholder || '') + '"' + (field.readonly ? ' readonly' : '') + '>';
+    }
+    return wrap + control + '</div>';
+  }
+
+  function openForm(config) {
+    if (!modal.root) return;
+    modal.title.textContent = config.title;
+    modal.body.innerHTML = (config.fields || []).map(function (field) { return fieldHtml(field, config.values); }).join('');
+    modal.hint.textContent = config.hint || '';
+    modal.hint.classList.toggle('hidden', !config.hint);
+    modal.submit.textContent = '保存';
+    modal.submit.disabled = false;
+    modal.onSave = config.onSave;
+    modal.root.classList.remove('hidden');
+    modal.root.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    var first = modal.body.querySelector('input, textarea, select');
+    if (first) window.setTimeout(function () { first.focus(); }, 30);
+  }
+
+  function closeForm() {
+    if (!modal.root) return;
+    modal.root.classList.add('hidden');
+    modal.root.classList.remove('flex');
+    document.body.style.overflow = '';
+    modal.body.innerHTML = '';
+    modal.onSave = null;
+  }
+
+  function submitForm(event) {
+    event.preventDefault();
+    if (!modal.onSave || modal.submit.disabled) return;
+    var values = {};
+    all('[data-field]', modal.body).forEach(function (input) {
+      var key = input.getAttribute('data-field');
+      values[key] = input.type === 'checkbox' ? input.checked : String(input.value || '').trim();
+    });
+    modal.submit.disabled = true;
+    modal.submit.textContent = '保存中…';
+    Promise.resolve().then(function () {
+      return modal.onSave(values);
+    }).then(function () {
+      closeForm();
+    }).catch(function (error) {
+      SH.toast(error && error.message ? error.message : '保存失败', 'error');
+    }).then(function () {
+      modal.submit.disabled = false;
+      modal.submit.textContent = '保存';
+    });
+  }
+
+  function openDestinationForm(item) {
+    var editing = Boolean(item);
+    openForm({
+      title: editing ? '编辑目的地' : '新增目的地',
+      hint: editing ? 'slug 创建后不可修改；已有订单的目的地不能删除，可改为下线。' : 'slug 留空时由后端按名称生成。',
+      fields: [
+        { key: 'name', label: '名称', placeholder: '大理 · 苍山洱海' },
+        { key: 'slug', label: 'slug', placeholder: 'dali', readonly: editing },
+        { key: 'subtitle', label: '副标题', placeholder: 'Yunnan · China' },
+        { key: 'region', label: '地区', type: 'select', options: optionsOf(REGIONS) },
+        { key: 'category', label: '分类', type: 'select', options: optionsOf(CATEGORIES) },
+        { key: 'priceFrom', label: '价格（起）', type: 'number', placeholder: '1280' },
+        { key: 'daysSuggest', label: '建议天数', placeholder: '建议 3 - 4 天' },
+        { key: 'coverImage', label: '封面图 URL', placeholder: 'assets/img/cover.jpg' },
+        { key: 'themeColor', label: '主题色', placeholder: '#76958A' },
+        { key: 'status', label: '上架状态', type: 'select', options: optionsOf(DEST_STATUS) },
+        { key: 'featured', label: '推荐位', type: 'checkbox', checkboxLabel: '设为首页推荐', wide: true },
+        { key: 'summary', label: '简介', type: 'textarea', wide: true, placeholder: '一句话介绍' },
+        { key: 'description', label: '正文', type: 'textarea', wide: true, placeholder: '详情页正文' }
+      ],
+      values: editing ? {
+        name: item.name, slug: item.slug, subtitle: item.subtitle, region: item.region, category: item.category,
+        priceFrom: item.price_from, daysSuggest: item.days_suggest, coverImage: item.cover_image,
+        themeColor: item.theme_color || '#76958A', featured: Number(item.featured) ? '1' : '',
+        status: item.status, summary: item.summary, description: item.description
+      } : { region: 'southwest', category: 'nature', themeColor: '#76958A', status: 'online', priceFrom: 0 },
+      onSave: function (values) {
+        var body = {
+          name: values.name, slug: values.slug, subtitle: values.subtitle, region: values.region,
+          category: values.category, summary: values.summary, description: values.description,
+          priceFrom: Number(values.priceFrom || 0), daysSuggest: values.daysSuggest,
+          coverImage: values.coverImage, themeColor: values.themeColor || '#76958A',
+          featured: values.featured ? 1 : 0, status: values.status === 'offline' ? 'offline' : 'online'
+        };
+        var request = editing ? SH.API.adminUpdateDestination(item.id, body) : SH.API.adminCreateDestination(body);
+        return request.then(function () {
+          SH.toast('已保存');
+          loadDestinations();
+          loadOverview();
+        });
+      }
+    });
+  }
+
+  function openGuideForm(item) {
+    openForm({
+      title: '编辑攻略',
+      hint: '当前后端仅保存「状态」，标题 / 摘要 / 正文 / 类型 / 封面的修改不会写回数据库。',
+      fields: [
+        { key: 'title', label: '标题', wide: true },
+        { key: 'excerpt', label: '摘要', type: 'textarea', wide: true },
+        { key: 'content', label: '正文', type: 'textarea', wide: true },
+        { key: 'guideType', label: '类型', type: 'select', options: optionsOf(GUIDE_TYPE) },
+        { key: 'coverImage', label: '封面图 URL' },
+        { key: 'status', label: '状态', type: 'select', options: optionsOf(GUIDE_STATUS) }
+      ],
+      values: {
+        title: item.title, excerpt: item.excerpt, content: item.content,
+        guideType: item.guide_type, coverImage: item.cover_image, status: item.status
+      },
+      onSave: function (values) {
+        return SH.API.adminUpdateGuide(item.id, {
+          title: values.title, excerpt: values.excerpt, content: values.content,
+          guide_type: values.guideType, cover_image: values.coverImage, status: values.status
+        }).then(function () {
+          SH.toast('已保存');
+          loadGuides();
+        });
+      }
+    });
+  }
+
+  function openPostForm(item) {
+    openForm({
+      title: '编辑游记',
+      hint: '当前后端仅保存「状态」（草稿 / 已发布 / 已隐藏），标题修改不会写回数据库。',
+      fields: [
+        { key: 'title', label: '标题', wide: true },
+        { key: 'status', label: '状态', type: 'select', options: optionsOf(POST_STATUS) }
+      ],
+      values: { title: item.title, status: item.status },
+      onSave: function (values) {
+        return SH.API.adminUpdatePost(item.id, { title: values.title, status: values.status }).then(function () {
+          SH.toast('已保存');
+          loadPosts();
+        });
+      }
+    });
+  }
+
+  function openNoticeForm(item) {
+    var editing = Boolean(item);
+    openForm({
+      title: editing ? '编辑公告' : '新增公告',
+      hint: editing ? '后端更新接口支持标题、内容、状态；级别仅在新增时生效。' : '',
+      fields: [
+        { key: 'title', label: '标题', wide: true, placeholder: '例如：国庆期间客服时间调整' },
+        { key: 'content', label: '内容', type: 'textarea', wide: true, placeholder: '不超过 500 字' },
+        { key: 'level', label: '级别', type: 'select', options: optionsOf(NOTICE_LEVEL) },
+        { key: 'status', label: '状态', type: 'select', options: optionsOf(NOTICE_STATUS) }
+      ],
+      values: editing ? {
+        title: item.title, content: item.content, level: item.level, status: item.status
+      } : { level: 'info', status: 'online' },
+      onSave: function (values) {
+        var body = {
+          title: values.title, content: values.content,
+          level: values.level, status: values.status === 'offline' ? 'offline' : 'online'
+        };
+        var request = editing ? SH.API.adminUpdateNotice(item.id, body) : SH.API.adminCreateNotice(body);
+        return request.then(function () {
+          SH.toast('已保存');
+          loadNotices();
+          loadOverview();
+        });
+      }
+    });
+  }
+
+  /* ------------------------------ 行内操作 ------------------------------ */
+  function handleAction(action, id) {
+    if (action === 'destination-edit') {
+      var destination = findById(state.destinations, id);
+      if (destination) openDestinationForm(destination);
+      return;
+    }
+    if (action === 'destination-delete') {
+      var destinationItem = findById(state.destinations, id);
+      if (!destinationItem || !window.confirm('确定删除目的地「' + destinationItem.name + '」？该操作不可撤销。')) return;
+      SH.API.adminDeleteDestination(id).then(function () {
+        SH.toast('已删除');
+        loadDestinations();
+        loadOverview();
+      }).catch(function (error) {
+        if (error && error.status === 409) {
+          SH.toast('该目的地存在订单，建议改为下线', 'error');
+          return;
+        }
+        fail(error, '删除失败');
+      });
+      return;
+    }
+    if (action === 'guide-edit') {
+      var guide = findById(state.guides, id);
+      if (guide) openGuideForm(guide);
+      return;
+    }
+    if (action === 'guide-delete') {
+      var guideItem = findById(state.guides, id);
+      if (!guideItem || !window.confirm('确定删除攻略「' + guideItem.title + '」？')) return;
+      SH.API.adminDeleteGuide(id).then(function () {
+        SH.toast('已删除');
+        loadGuides();
+        loadOverview();
+      }).catch(function (error) { fail(error, '删除失败'); });
+      return;
+    }
+    if (action === 'post-edit') {
+      var post = findById(state.posts, id);
+      if (post) openPostForm(post);
+      return;
+    }
+    if (action === 'post-delete') {
+      var postItem = findById(state.posts, id);
+      if (!postItem || !window.confirm('确定删除游记「' + postItem.title + '」？')) return;
+      SH.API.adminDeletePost(id).then(function () {
+        SH.toast('已删除');
+        loadPosts();
+        loadOverview();
+      }).catch(function (error) { fail(error, '删除失败'); });
+      return;
+    }
+    if (action === 'notice-edit') {
+      var notice = findById(state.notices, id);
+      if (notice) openNoticeForm(notice);
+      return;
+    }
+    if (action === 'notice-delete') {
+      var noticeItem = findById(state.notices, id);
+      if (!noticeItem || !window.confirm('确定删除公告「' + noticeItem.title + '」？')) return;
+      SH.API.adminDeleteNotice(id).then(function () {
+        SH.toast('已删除');
+        loadNotices();
+        loadOverview();
+      }).catch(function (error) { fail(error, '删除失败'); });
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var actionButton = target.closest('[data-act]');
+    if (actionButton) {
+      handleAction(actionButton.getAttribute('data-act'), actionButton.getAttribute('data-id'));
+      return;
+    }
+    var addButton = target.closest('[data-add]');
+    if (addButton) {
+      if (addButton.getAttribute('data-add') === 'destinations') openDestinationForm(null);
+      if (addButton.getAttribute('data-add') === 'notices') openNoticeForm(null);
+    }
+  });
+
+  document.addEventListener('change', function (event) {
+    var target = event.target;
+    if (!target || !target.getAttribute) return;
+    var roleId = target.getAttribute('data-user-role');
+    var statusId = target.getAttribute('data-user-status');
+    if (!roleId && !statusId) return;
+    var body = roleId ? { role: target.value } : { status: target.value };
+    target.disabled = true;
+    SH.API.adminUpdateUser(roleId || statusId, body).then(function () {
+      SH.toast('已保存');
+      loadUsers();
+    }).catch(function (error) {
+      SH.toast(error && error.message ? error.message : '保存失败', 'error');
+      loadUsers();
+    });
+  });
+
+  /* ------------------------------ 搜索 / Tab ------------------------------ */
+  all('[data-filter]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var key = input.getAttribute('data-filter');
+      state.filter[key] = input.value || '';
+      if (key === 'destinations') renderDestinations();
+      if (key === 'guides') renderGuides();
+      if (key === 'posts') renderPosts();
+    });
+  });
+
+  var userSearchTimer = null;
+  var userSearch = $('[data-user-search]');
+  if (userSearch) {
+    userSearch.addEventListener('input', function () {
+      state.filter.users = userSearch.value || '';
+      window.clearTimeout(userSearchTimer);
+      userSearchTimer = window.setTimeout(loadUsers, 320);
+    });
+  }
+  var userReload = $('[data-user-reload]');
+  if (userReload) userReload.addEventListener('click', function () { loadUsers(); });
+
+  function activateTab(name) {
+    all('.admin-tab').forEach(function (tab) {
+      var active = tab.getAttribute('data-panel') === name;
+      tab.classList.toggle('bg-pine', active);
+      tab.classList.toggle('text-cream', active);
+      tab.classList.toggle('font-semibold', active);
+      tab.classList.toggle('text-ink/50', !active);
+      tab.classList.toggle('font-medium', !active);
+    });
+    all('[data-admin-panel]').forEach(function (panel) {
+      panel.classList.toggle('hidden', panel.getAttribute('data-admin-panel') !== name);
+    });
+  }
+  all('.admin-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () { activateTab(tab.getAttribute('data-panel')); });
+  });
+  all('[data-goto-tab]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      activateTab(link.getAttribute('data-goto-tab'));
+      var host = document.getElementById('adminTabs');
+      if (host && host.scrollIntoView) host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  /* ------------------------------ CSV 导出 ------------------------------ */
+  function csvCell(value) {
+    var text = value === null || value === undefined ? '' : String(value);
+    if (/[",\r\n]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+    return text;
+  }
+  function csvBlock(head, rows) {
+    return [head].concat(rows).map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+  }
+  function buildCsv() {
+    var overview = state.overview || {};
+    var counts = overview.counts || {};
+    var revenue = overview.revenue || {};
+    var blocks = [];
+    blocks.push(csvBlock(['指标', '数值'], [
+      ['注册用户', counts.users], ['目的地', counts.destinations], ['攻略', counts.guides],
+      ['帖子', counts.posts], ['评论', counts.comments], ['订单', counts.orders],
+      ['待处理订单', counts.pendingOrders], ['模拟营收金额', revenue.paidAmount],
+      ['已支付订单数', revenue.paidCount], ['平均客单价', revenue.avgAmount],
+      ['营收说明', revenue.note || '金额为模拟支付累计，不涉及真实资金']
+    ]));
+    blocks.push(csvBlock(['订单号', '内容', '用户', '金额', '状态', '创建时间'], (overview.recentOrders || []).map(function (row) {
+      return [row.order_no, row.title, row.display_name, row.amount, pick(ORDER_STATUS, row.status), SH.fmtDate(row.created_at, true)];
+    })));
+    blocks.push(csvBlock(['用户名', '昵称', '邮箱', '城市', '角色', '状态', '订单数', '帖子数', '注册时间'], state.users.map(function (user) {
+      return [user.username, user.display_name, user.email, user.city, pick(USER_ROLE, user.role), pick(USER_STATUS, user.status), user.order_count, user.post_count, SH.fmtDate(user.created_at)];
+    })));
+    blocks.push(csvBlock(['目的地', 'slug', '地区', '分类', '价格起', '评分', '状态', '推荐', '更新时间'], state.destinations.map(function (item) {
+      return [item.name, item.slug, pick(REGIONS, item.region), pick(CATEGORIES, item.category), item.price_from, item.rating, pick(DEST_STATUS, item.status), Number(item.featured) ? '是' : '否', SH.fmtDate(item.updated_at)];
+    })));
+    blocks.push(csvBlock(['攻略标题', '作者', '目的地', '类型', '状态', '阅读数'], state.guides.map(function (item) {
+      return [item.title, item.author_name, item.destination_name, pick(GUIDE_TYPE, item.guide_type), pick(GUIDE_STATUS, item.status), item.read_count];
+    })));
+    blocks.push(csvBlock(['游记标题', '作者', '目的地', '标签', '浏览数', '状态'], state.posts.map(function (item) {
+      return [item.title, item.author_name, item.destination_name, item.tags, item.views, pick(POST_STATUS, item.status)];
+    })));
+    blocks.push(csvBlock(['公告标题', '内容', '级别', '状态', '创建时间'], state.notices.map(function (item) {
+      return [item.title, item.content, pick(NOTICE_LEVEL, item.level), pick(NOTICE_STATUS, item.status), SH.fmtDate(item.created_at, true)];
+    })));
+    return blocks.join('\r\n\r\n');
+  }
+  function exportCsv() {
+    var job = state.overview ? Promise.resolve() : loadOverview();
+    job.then(function () {
+      var blob = new Blob(['\ufeff' + buildCsv()], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'shanhai-admin-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      SH.toast('报表已导出');
+    }).catch(function (error) { fail(error, '导出失败'); });
+  }
+
+  /* ------------------------------ 退出登录 ------------------------------ */
+  all('[data-admin-logout]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      var request = typeof SH.API.logout === 'function' ? SH.API.logout() : Promise.resolve();
+      request.catch(function () {}).then(function () {
+        if (SH.session && SH.session.clear) SH.session.clear();
+        window.location.href = 'login.html';
+      });
+    });
+  });
+
+  /* ------------------------------ 启动 ------------------------------ */
+  modal.root = document.getElementById('adminModal');
+  if (modal.root) {
+    modal.form = document.getElementById('adminModalForm');
+    modal.body = document.getElementById('adminModalBody');
+    modal.title = document.getElementById('adminModalTitle');
+    modal.hint = document.getElementById('adminModalHint');
+    modal.submit = document.getElementById('adminModalSubmit');
+    modal.form.addEventListener('submit', submitForm);
+    all('[data-modal-close]', modal.root).forEach(function (button) {
+      button.addEventListener('click', closeForm);
+    });
+    modal.root.addEventListener('click', function (event) {
+      if (event.target === modal.root) closeForm();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !modal.root.classList.contains('hidden')) closeForm();
+    });
+  }
+
+  var exportButton = document.getElementById('exportData');
+  if (exportButton) exportButton.addEventListener('click', exportCsv);
+
+  loadOverview();
+  loadDestinations();
+  loadGuides();
+  loadPosts();
+  loadUsers();
+  loadNotices();
+})();
+</script>
+
+
+</body></html>

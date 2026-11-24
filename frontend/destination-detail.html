@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style id="mb-code-iframe-style">
+  html, body { margin: 0; width: 100%; min-height: 100%; }
+  html { --uiWidth: 100% !important; --uiHeight: 100% !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+</style>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>大理 · 苍山洱海｜目的地详情 · 山海行</title>
+<meta content="大理目的地指南：苍山洱海玩法、三日路线、当地体验、精选住宿与真实住客评价。" name="description">
+<script src="js\tailwindcss.js"></script>
+<script src="js\iconify-icon.min.js"></script>
+  <script src="js\mdi-icons.js"></script>
+<script src="js\api.js"></script>
+<script src="js\site.js"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { sand: '#F6F2E9', cream: '#FFFCF6', ink: '#12312E', pine: '#0E5A52', moss: '#6F8F7C', coral: '#E9663F', sun: '#F0C264', line: '#E4DDCF' },
+          fontFamily: {
+            display: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 24px 70px -36px rgba(18,49,46,.4)',
+            card: '0 14px 34px -24px rgba(18,49,46,.28)'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-sand font-sans text-ink antialiased">
+<div class="bg-ink text-[11px] tracking-wide text-cream/70">
+<div class="mx-auto flex h-9 max-w-[1240px] items-center justify-between px-6">
+<p class="flex items-center gap-2"><iconify-icon class="text-[14px] text-sun" icon="mdi:compass-rose"></iconify-icon>山海行 · 把假期过成故事</p>
+<div class="flex items-center gap-6"><span class="hidden items-center gap-1.5 sm:flex"><iconify-icon class="text-[13px]" icon="mdi:headset"></iconify-icon>400-820-2026</span><a class="transition hover:text-sun" href="profile.html">订单中心</a><a class="transition hover:text-sun" data-session-login="" href="login.html">登录 / 注册</a></div>
+</div>
+</div>
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-sand/95 backdrop-blur-md">
+<div class="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6">
+<a aria-label="山海行首页" class="flex items-center gap-3" href="home.html">
+<span class="grid h-10 w-10 place-items-center rounded-full bg-pine text-cream"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span>
+<span class="flex flex-col"><span class="font-display text-[22px] font-bold leading-none tracking-[0.16em]">山海行</span><span class="mt-1 text-[8px] font-medium uppercase tracking-[0.3em] text-ink/45">Shanhai Travel</span></span>
+</a>
+<nav class="-mx-1 hidden items-center gap-1 text-[14px] font-medium text-ink/60 lg:flex">
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="home.html">首页</a>
+<a class="relative inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-coral" href="destinations.html">目的地</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="guides.html">攻略游记</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="booking.html">预订服务</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="profile.html">我的行程</a>
+</nav>
+<div class="flex items-center gap-3">
+<a aria-label="搜索目的地" class="hidden h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/65 transition hover:border-pine hover:text-pine md:grid" href="destinations.html"><iconify-icon class="text-[20px]" icon="mdi:magnify"></iconify-icon></a>
+<a class="hidden h-10 items-center rounded-full border border-ink/20 px-5 text-[13px] font-semibold transition hover:border-pine hover:text-pine sm:flex" data-session-login="" href="login.html">登录</a>
+<a class="flex h-10 items-center gap-2 rounded-full bg-coral px-5 text-[13px] font-semibold text-white shadow-card transition hover:bg-[#d95732]" href="publish.html"><iconify-icon class="text-[17px]" icon="mdi:pencil-plus-outline"></iconify-icon>分享游记</a>
+</div>
+</div>
+</header>
+<main>
+<div class="mx-auto max-w-[1240px] px-6 pt-6">
+<div class="flex flex-wrap items-center justify-between gap-3 text-[10px] text-ink/40">
+<div class="flex items-center gap-2">
+<a class="hover:text-pine" href="home.html">首页</a><iconify-icon class="text-[12px]" icon="mdi:chevron-right"></iconify-icon>
+<a class="hover:text-pine" href="destinations.html">目的地</a><iconify-icon class="text-[12px]" icon="mdi:chevron-right"></iconify-icon>
+<span class="text-ink/65" data-sh="breadcrumb">云南 · 大理</span>
+</div>
+<div class="flex items-center gap-4"><span class="flex items-center gap-1"><iconify-icon class="text-[15px] text-pine" icon="mdi:weather-partly-cloudy"></iconify-icon><span data-sh="weather">今天 19℃ / 多云</span></span><span class="hidden items-center gap-1 sm:flex"><iconify-icon class="text-[13px]" icon="mdi:update"></iconify-icon>攻略更新于 10 月 26 日</span></div>
+</div>
+</div>
+<section class="mx-auto mt-5 grid max-w-[1240px] gap-7 px-6 pb-16 lg:grid-cols-[minmax(0,1fr)_370px]">
+<div class="min-w-0">
+<div class="relative h-[440px] overflow-hidden rounded-[32px] bg-[#89A29A] sm:h-[500px]" data-sh="hero">
+<img alt="Dali Erhai lake and Cangshan mountain at sunset" class="h-full w-full object-cover" data-sh="cover" src="assets/img/generated_images_2026-10-29_387e4c1523b04428861165bb4a0cb89f.jpg">
+<div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-ink/5"></div>
+<div class="absolute left-6 top-6 flex flex-wrap gap-2">
+<span class="rounded-full border border-white/30 bg-ink/20 px-3 py-1.5 text-[9px] font-medium text-white backdrop-blur" data-sh="badge">编辑私藏</span>
+<span class="rounded-full border border-white/30 bg-ink/20 px-3 py-1.5 text-[9px] font-medium text-white backdrop-blur" data-sh="category">秋季最佳</span>
+</div>
+<button aria-label="收藏大理" class="absolute right-6 top-6 flex h-10 items-center gap-2 rounded-full bg-cream/90 px-4 text-[10px] font-semibold text-ink backdrop-blur transition hover:bg-sun" id="favoriteButton" type="button">
+<iconify-icon class="text-[18px] text-coral" icon="mdi:heart-outline" id="favoriteIcon"></iconify-icon>
+<span id="favoriteText">收藏</span>
+</button>
+<div class="absolute inset-x-7 bottom-7 text-white">
+<p class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-sun"><span class="h-px w-7 bg-sun"></span><span data-sh="eyebrow">Yunnan · Dali · 2,090m</span></p>
+<h1 class="mt-3 font-display text-[48px] font-semibold sm:text-[60px]" data-sh="name">大理</h1>
+<p class="mt-2 max-w-[540px] text-[13px] leading-6 text-white/72" data-sh="summary">下关风，上关花，苍山雪，洱海月。这里不催你赶路，只邀请你慢一点。</p>
+<div class="mt-5 flex flex-wrap items-center gap-4 text-[10px] text-white/75">
+<span class="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 backdrop-blur"><iconify-icon class="text-sun" icon="mdi:star"></iconify-icon><span data-sh="ratingLine">4.9 · 1,286 条评价</span></span>
+<span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:calendar-blank-outline"></iconify-icon><span data-sh="daysLine">建议 3 - 4 天</span></span>
+<span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:account-group-outline"></iconify-icon>适合情侣 / 朋友 / 独行</span>
+</div>
+</div>
+</div>
+<div class="mt-8 flex items-center gap-8 border-b border-line text-[12px] font-medium text-ink/45">
+<button class="tab-button border-b-2 border-pine pb-4 font-semibold text-ink" data-tab="overview" type="button">目的地概览</button>
+<button class="tab-button pb-4 transition hover:text-ink" data-tab="gallery" type="button">图册画廊 <span class="ml-1 rounded-full bg-sand px-2 py-0.5 text-[9px]" data-sh="galleryCount">12</span></button>
+<button class="tab-button pb-4 transition hover:text-ink" data-tab="experiences" type="button">精选玩法</button>
+<button class="tab-button pb-4 transition hover:text-ink" data-tab="tickets" type="button">门票与退款</button>
+<button class="tab-button pb-4 transition hover:text-ink" data-tab="reviews" type="button">旅人评价 <span class="ml-1 rounded-full bg-sand px-2 py-0.5 text-[9px]" data-sh="reviewTabCount">286</span></button>
+</div>
+<div class="tab-panel" id="panel-overview">
+<section class="py-9">
+<div class="grid gap-8 sm:grid-cols-[1.25fr_0.75fr]">
+<div>
+<p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral" data-sh="whyTitle">为什么是大理</p>
+<h2 class="mt-3 font-display text-[30px] font-semibold" data-sh="overviewHeading">山给了它轮廓，湖给了它呼吸</h2>
+<div class="mt-4 space-y-3" id="overviewBody">
+<p class="text-[12px] leading-7 text-ink/58">大理的迷人，不在于要打卡多少地方。清晨去北门菜市场吃一碗饵丝，午后沿洱海骑一段，傍晚回古城听一首现场民谣，就是很完整的一天。</p>
+<p class="text-[12px] leading-7 text-ink/58">十月到十一月是最舒服的季节。雨季结束，天空通透，喜洲的稻田开始泛金，环海路的日落也更长。</p>
+</div>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between"><span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">旅行小档案</span><iconify-icon class="text-[20px] text-pine" icon="mdi:map-marker-path"></iconify-icon></div>
+<dl class="mt-4 space-y-3 text-[10px]">
+<div class="flex justify-between gap-4"><dt class="text-ink/40">最佳月份</dt><dd class="font-medium" data-sh="bestMonths">3-5 月 / 9-11 月</dd></div>
+<div class="flex justify-between gap-4"><dt class="text-ink/40">平均气温</dt><dd class="font-medium" data-sh="temperature">18 - 23℃</dd></div>
+<div class="flex justify-between gap-4"><dt class="text-ink/40">建议停留</dt><dd class="font-medium" data-sh="daysSuggest">3 - 4 天</dd></div>
+<div class="flex justify-between gap-4"><dt class="text-ink/40">到达方式</dt><dd class="font-medium">飞机 / 高铁</dd></div>
+<div class="flex justify-between gap-4"><dt class="text-ink/40">人均预算</dt><dd class="font-medium text-pine" data-sh="budget">¥1,200 - 2,000</dd></div>
+</dl>
+</div>
+</div>
+<div class="mt-8 grid gap-3 sm:grid-cols-2">
+<div class="flex gap-4 rounded-[22px] bg-[#EFE9DC] p-5">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[21px]" icon="mdi:bike-fast"></iconify-icon></span>
+<div><h3 class="text-[13px] font-semibold">环洱海骑行</h3><p class="mt-1 text-[10px] leading-5 text-ink/50">推荐生态廊道段，全程约 12 km，随时可以停下看湖。</p></div>
+</div>
+<div class="flex gap-4 rounded-[22px] bg-[#EFE9DC] p-5">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[21px]" icon="mdi:bridge"></iconify-icon></span>
+<div><h3 class="text-[13px] font-semibold">喜洲古镇</h3><p class="mt-1 text-[10px] leading-5 text-ink/50">看白族民居，尝现烤破酥粑粑，在稻田边等一场晚霞。</p></div>
+</div>
+<div class="flex gap-4 rounded-[22px] bg-[#EFE9DC] p-5">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[21px]" icon="mdi:coffee-outline"></iconify-icon></span>
+<div><h3 class="text-[13px] font-semibold">古城慢生活</h3><p class="mt-1 text-[10px] leading-5 text-ink/50">人民路的二手书店、咖啡摊和深夜食堂，都值得留时间。</p></div>
+</div>
+<div class="flex gap-4 rounded-[22px] bg-[#EFE9DC] p-5">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[21px]" icon="mdi:pine-tree"></iconify-icon></span>
+<div><h3 class="text-[13px] font-semibold">苍山轻徒步</h3><p class="mt-1 text-[10px] leading-5 text-ink/50">感通索道上山，沿玉带云游路走一段，俯瞰整片洱海。</p></div>
+</div>
+</div>
+</section>
+<section class="border-t border-line py-9">
+<div class="flex flex-wrap items-end justify-between gap-4">
+<div><p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">推荐路线</p><h2 class="mt-2 font-display text-[30px] font-semibold">三日慢游，不赶路版</h2></div>
+<div class="flex items-center gap-4"><span class="rounded-full bg-[#E7F0E8] px-3 py-1.5 text-[9px] font-semibold text-pine">路线节点 · 9 站</span><a class="flex items-center gap-2 text-[11px] font-semibold text-pine hover:text-coral" href="guide-detail.html">展开完整攻略 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a></div>
+</div>
+<div class="mt-6 space-y-3">
+<div class="group grid gap-4 rounded-[22px] border border-line bg-cream p-5 sm:grid-cols-[62px_1fr_auto] sm:items-center">
+<div class="flex items-center gap-3 sm:flex-col sm:items-start"><span class="font-display text-[28px] font-semibold leading-none text-pine">01</span><span class="text-[9px] uppercase tracking-[0.15em] text-ink/35">Day one</span></div>
+<div><h3 class="text-[14px] font-semibold">大理古城 → 北门菜市场 → 人民路</h3><p class="mt-1.5 text-[10px] leading-5 text-ink/45">落地先不赶景点。放下行李，从一碗热饵丝开始认识大理。</p></div>
+<div class="flex items-center gap-4 text-[9px] text-ink/40"><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:walk"></iconify-icon>4.2 km</span><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:clock-outline"></iconify-icon>悠闲</span></div>
+</div>
+<div class="group grid gap-4 rounded-[22px] border border-line bg-cream p-5 sm:grid-cols-[62px_1fr_auto] sm:items-center">
+<div class="flex items-center gap-3 sm:flex-col sm:items-start"><span class="font-display text-[28px] font-semibold leading-none text-pine">02</span><span class="text-[9px] uppercase tracking-[0.15em] text-ink/35">Day two</span></div>
+<div><h3 class="text-[14px] font-semibold">喜洲古镇 → 海舌公园 → 双廊日落</h3><p class="mt-1.5 text-[10px] leading-5 text-ink/45">沿洱海西岸慢慢走，在稻田、村巷与湖面之间切换心情。</p></div>
+<div class="flex items-center gap-4 text-[9px] text-ink/40"><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:bike"></iconify-icon>骑行 18 km</span><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:weather-sunset"></iconify-icon>日落</span></div>
+</div>
+<div class="group grid gap-4 rounded-[22px] border border-line bg-cream p-5 sm:grid-cols-[62px_1fr_auto] sm:items-center">
+<div class="flex items-center gap-3 sm:flex-col sm:items-start"><span class="font-display text-[28px] font-semibold leading-none text-pine">03</span><span class="text-[9px] uppercase tracking-[0.15em] text-ink/35">Day three</span></div>
+<div><h3 class="text-[14px] font-semibold">苍山玉带路 → 寂照庵 → 返程</h3><p class="mt-1.5 text-[10px] leading-5 text-ink/45">早起坐感通索道，在云里走一段山路，用一顿素斋收尾。</p></div>
+<div class="flex items-center gap-4 text-[9px] text-ink/40"><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:hiking"></iconify-icon>6 km</span><span class="flex items-center gap-1"><iconify-icon class="text-[14px]" icon="mdi:clock-outline"></iconify-icon>5 小时</span></div>
+</div>
+</div>
+</section>
+<section class="border-t border-line py-9">
+<div class="rounded-[24px] bg-pine p-6 text-cream sm:p-7">
+<div class="flex items-start gap-4">
+<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sun text-ink"><iconify-icon class="text-[21px]" icon="mdi:lightbulb-on-outline"></iconify-icon></span>
+<div>
+<h3 class="font-display text-[21px] font-semibold">第一次去大理，记住这 3 件小事</h3>
+<div class="mt-4 grid gap-3 text-[10px] leading-5 text-cream/65 sm:grid-cols-3">
+<p><strong class="block text-[11px] text-cream">防晒比外套重要</strong>高原紫外线强，阴天也要补涂防晒。</p>
+<p><strong class="block text-[11px] text-cream">住宿选洱海边或古城</strong>两者车程约 40 分钟，不必每天折返。</p>
+<p><strong class="block text-[11px] text-cream">环海不要贪全程</strong>挑西岸一段慢慢走，比赶完整圈更好。</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="tab-panel hidden" id="panel-gallery">
+<section class="py-9">
+<div class="flex flex-wrap items-end justify-between gap-4">
+<div><p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">景点图册</p><h2 class="mt-2 font-display text-[30px] font-semibold">同一片湖，从早看到晚</h2><p class="mt-2 text-[11px] text-ink/45" data-sh="galleryMeta">由到访旅人上传，共 12 张 · 已按光线与季节整理。</p></div>
+</div>
+<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" id="galleryGrid" data-sh="gallery"></div>
+
+<p class="mt-4 flex items-center gap-2 text-[9px] text-ink/35"><iconify-icon class="text-[14px] text-pine" icon="mdi:account-multiple-outline"></iconify-icon>图册由 37 位旅人共同上传，图片版权归原作者所有。</p>
+<div class="mt-6 flex flex-col items-start justify-between gap-3 rounded-[22px] bg-[#EFE9DC] px-5 py-4 sm:flex-row sm:items-center">
+<p class="text-[10px] leading-5 text-ink/55"><strong class="text-[11px] text-ink">想把你的照片放进来？</strong>上传一组大理的旅行照片，可被其他旅人收藏进心愿单。</p>
+<a class="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-pine px-4 text-[10px] font-semibold text-cream" href="publish.html">上传旅行图册 <iconify-icon icon="mdi:image-plus"></iconify-icon></a>
+</div>
+</section>
+</div>
+<div class="tab-panel hidden" id="panel-tickets">
+<section class="py-9">
+<p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">门票与退款</p>
+<h2 class="mt-3 font-display text-[30px] font-semibold" data-sh="ticketHeading">先选票种，再看总价</h2>
+<p class="mt-2 text-[12px] leading-6 text-ink/50">模拟预订：不接入第三方支付、无线下核销、不产生真实资金流转。票种、价格与余票均来自目的地接口，下单只做页面级演示。</p>
+<p class="mt-4 flex items-center gap-1.5 text-[10px] text-ink/45"><iconify-icon class="text-[14px] text-pine" icon="mdi:ticket-confirmation-outline"></iconify-icon>门票由目的地提供，勾选票种后可多选，合计按「数量 × 单价」实时计算。</p>
+<div class="mt-6 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+<div class="space-y-3" id="ticketList" data-sh="tickets"></div>
+<div class="flex flex-col rounded-[24px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between"><h3 class="text-[12px] font-semibold">订单预览</h3><span class="rounded-full bg-[#F8EAE4] px-2.5 py-1 text-[8px] font-semibold text-coral">退款保障中</span></div>
+<div class="mt-4 space-y-2.5 text-[10px] text-ink/50">
+<div class="flex justify-between"><span>票种</span><span class="font-medium text-ink" id="ticketName">成人票 · 通票</span></div>
+<div class="flex justify-between"><span>数量</span><span class="font-medium text-ink" id="ticketQty">1 张</span></div>
+</div>
+<div class="mt-4 flex items-end justify-between border-t border-line pt-4"><span class="text-[10px] text-ink/45">合计</span><p class="font-display text-[26px] font-semibold leading-none text-pine" id="ticketTotal">¥396</p></div>
+<a class="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-coral text-[11px] font-semibold text-white transition hover:bg-[#D95530]" href="booking.html" id="destinationBuyButton">去下单 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>
+<a class="mt-2 flex h-10 items-center justify-center gap-2 rounded-full border border-ink/15 text-[10px] font-semibold text-ink/55 transition hover:border-coral hover:text-coral" href="profile.html#orders">查看我的门票订单</a>
+<div class="mt-4 rounded-xl bg-sand/80 px-3 py-3 text-[8px] leading-4 text-ink/50">
+<p class="mb-1 flex items-center gap-1 font-semibold text-ink/70"><iconify-icon class="text-[13px] text-pine" icon="mdi:undo-variant"></iconify-icon>退款规则</p>
+入园日前 72 小时以上：退款 100%；1–2 天内：退款 50%；出行当天：退款 0%。无真实支付、无真实资金流转，金额仅用于页面演示。
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="tab-panel hidden" id="panel-experiences">
+<section class="py-9">
+<p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">当地体验</p>
+<h2 class="mt-3 font-display text-[30px] font-semibold">把一天，交给在当地生活的人</h2>
+<p class="mt-2 text-[12px] leading-6 text-ink/50">所有体验均由本地向导带领，小团出发，不赶时间。</p>
+
+<div class="mt-7 grid gap-4 sm:grid-cols-2" id="experienceGrid" data-sh="experiences"></div>
+</section>
+</div>
+<div class="tab-panel hidden" id="panel-reviews">
+<section class="py-9">
+<div class="grid gap-6 rounded-[26px] border border-line bg-cream p-6 sm:grid-cols-[180px_1fr] sm:p-7">
+<div class="flex flex-col items-center justify-center border-b border-line pb-5 text-center sm:border-b-0 sm:border-r sm:pb-0 sm:pr-6">
+<p class="font-display text-[54px] font-semibold leading-none text-pine" data-sh="ratingBig">4.9</p>
+<div class="mt-2 flex gap-0.5 text-sun"><iconify-icon icon="mdi:star"></iconify-icon><iconify-icon icon="mdi:star"></iconify-icon><iconify-icon icon="mdi:star"></iconify-icon><iconify-icon icon="mdi:star"></iconify-icon><iconify-icon icon="mdi:star"></iconify-icon></div>
+<p class="mt-2 text-[10px] text-ink/40">来自 <span id="reviewCount">286</span> 位旅人 · 当前登录用户评分：<span class="font-semibold text-pine" id="myRatingText">未评分</span></p>
+</div>
+<div class="space-y-2.5">
+<div class="flex items-center gap-3 text-[9px] text-ink/45"><span>风景</span><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-sand"><div class="h-full w-[97%] rounded-full bg-pine"></div></div><span>4.9</span></div>
+<div class="flex items-center gap-3 text-[9px] text-ink/45"><span>住宿</span><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-sand"><div class="h-full w-[92%] rounded-full bg-pine"></div></div><span>4.8</span></div>
+<div class="flex items-center gap-3 text-[9px] text-ink/45"><span>美食</span><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-sand"><div class="h-full w-[88%] rounded-full bg-pine"></div></div><span>4.7</span></div>
+<div class="flex items-center gap-3 text-[9px] text-ink/45"><span>交通</span><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-sand"><div class="h-full w-[84%] rounded-full bg-pine"></div></div><span>4.6</span></div>
+</div>
+</div>
+<div class="mt-5 space-y-4" id="reviewsList" data-sh="reviews"></div>
+<button class="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-full border border-ink/15 text-[11px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" id="moreReviewsButton" type="button">查看全部评价 <iconify-icon icon="mdi:chevron-down"></iconify-icon></button>
+</section>
+</div>
+</div>
+<aside class="lg:sticky lg:top-[100px] lg:self-start">
+<div class="rounded-[28px] border border-line bg-cream p-6 shadow-card">
+<div class="flex items-start justify-between gap-3">
+<div><p class="text-[9px] font-semibold uppercase tracking-[0.2em] text-coral">现在出发</p><h2 class="mt-1.5 font-display text-[23px] font-semibold" data-sh="pkgTitle">大理 3 天 2 晚自由行</h2></div>
+<span class="rounded-full bg-[#E7F0E8] px-2.5 py-1 text-[8px] font-semibold text-pine">可订</span>
+</div>
+<div class="mt-4 flex items-end gap-2"><p class="font-display text-[32px] font-semibold text-pine" id="tripPrice">¥1,280</p><p class="pb-1 text-[9px] text-ink/40">/ 人起</p><span class="ml-auto pb-1 text-[9px] text-ink/35 line-through" data-sh="pkgOriginal">¥1,580</span></div>
+<div class="mt-4 flex items-center gap-1 text-[9px] text-ink/45"><iconify-icon class="text-sun" icon="mdi:star"></iconify-icon><span class="font-semibold text-ink" data-sh="pkgRating">4.9</span><span data-sh="pkgSold">· 已售 1,286 份</span><span class="ml-auto flex items-center gap-1 text-pine"><iconify-icon class="text-[13px]" icon="mdi:shield-check-outline"></iconify-icon>安心退改</span></div>
+<div class="mt-5 space-y-3">
+<label class="block">
+<span class="mb-1.5 flex items-center gap-1.5 text-[9px] font-semibold text-ink/50"><iconify-icon class="text-[13px]" icon="mdi:calendar-range"></iconify-icon>入住日期</span>
+<input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] font-medium text-ink outline-none focus:border-pine" type="date" value="2026-11-07">
+</label>
+<div class="grid grid-cols-2 gap-3">
+<label><span class="mb-1.5 flex items-center gap-1.5 text-[9px] font-semibold text-ink/50"><iconify-icon class="text-[13px]" icon="mdi:account-group-outline"></iconify-icon>出行人数</span><select class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine"><option>2 位成人</option><option>1 位成人</option><option>2 大 1 小</option><option>3 位成人</option></select></label>
+<label><span class="mb-1.5 flex items-center gap-1.5 text-[9px] font-semibold text-ink/50"><iconify-icon class="text-[13px]" icon="mdi:bed-outline"></iconify-icon>房型</span><select class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" id="roomSelect"><option value="1280">园景大床房</option><option value="1680">洱海景观房</option></select></label>
+</div>
+</div>
+<div class="mt-3 rounded-xl bg-sand/80 px-3 py-2.5 text-[9px] leading-5 text-ink/45">
+<span class="flex items-center gap-1 font-medium text-pine"><iconify-icon class="text-[13px]" icon="mdi:check-circle-outline"></iconify-icon><span data-sh="pkgIncludes">含 2 晚住宿 + 双早 + 接机</span></span>
+</div>
+<a class="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-coral text-[12px] font-semibold text-white transition hover:bg-[#D95530]" href="booking.html">查看房型并预订 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>
+<button class="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-full border border-ink/15 text-[10px] font-semibold text-ink/55 transition hover:border-pine hover:text-pine" id="askButton" title="AI 旅行助手为扩展功能，即将上线" type="button"><iconify-icon class="text-[14px]" icon="mdi:message-text-outline"></iconify-icon>AI 旅行助手 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[8px] font-normal text-ink/45">扩展功能 · 即将上线</span></button>
+<p class="mt-2 hidden rounded-lg bg-sand px-3 py-2 text-center text-[9px] leading-4 text-ink/55" id="askFeedback">AI 旅行助手属于扩展功能，尚未开放对话，敬请期待。</p>
+<p class="mt-3 text-center text-[8px] leading-4 text-ink/30">提前 72 小时可免费取消 · 下单后确认房态</p>
+<p class="mt-1 text-center text-[8px] leading-4 text-ink/30">模拟预订：不接入第三方支付、无线下核销、无真实资金流转</p>
+</div>
+<div class="mt-4 rounded-[24px] border border-line bg-cream p-5">
+<h3 class="text-[11px] font-semibold">你的评价</h3>
+<p class="mt-1 text-[8px] leading-4 text-ink/40">点亮第 n 颗星就是 n 星评分，会和评论一起提交。</p>
+<div class="mt-3 flex items-center gap-1.5" id="ratingStars">
+<button class="text-[18px] text-ink/20 transition hover:text-sun" data-score="1" type="button"><iconify-icon icon="mdi:star"></iconify-icon></button>
+<button class="text-[18px] text-ink/20 transition hover:text-sun" data-score="2" type="button"><iconify-icon icon="mdi:star"></iconify-icon></button>
+<button class="text-[18px] text-ink/20 transition hover:text-sun" data-score="3" type="button"><iconify-icon icon="mdi:star"></iconify-icon></button>
+<button class="text-[18px] text-ink/20 transition hover:text-sun" data-score="4" type="button"><iconify-icon icon="mdi:star"></iconify-icon></button>
+<button class="text-[18px] text-ink/20 transition hover:text-sun" data-score="5" type="button"><iconify-icon icon="mdi:star"></iconify-icon></button>
+<span class="ml-2 text-[9px] text-ink/40" id="ratingHint">点击星星评分</span>
+</div>
+<p class="mt-2 hidden rounded-lg bg-[#E7F0E8] px-3 py-2 text-[9px] text-pine" id="ratingFeedback"></p>
+<div class="mt-4 border-t border-line pt-4">
+<label class="block text-[9px] font-semibold text-ink/50" for="commentInput">写一条评论</label>
+<textarea class="mt-1.5 h-20 w-full resize-none rounded-xl border border-line bg-white px-3 py-2 text-[10px] outline-none focus:border-pine" id="commentInput" placeholder="分享你在大理的真实感受"></textarea>
+<button class="mt-2 h-9 w-full rounded-full bg-pine text-[10px] font-semibold text-cream transition hover:bg-ink" id="commentButton" type="button">提交评论</button>
+<p class="mt-2 hidden rounded-lg bg-[#E7F0E8] px-3 py-2 text-[9px] text-pine" id="commentFeedback"></p>
+<div class="mt-3 space-y-2" id="myComments"></div>
+</div>
+</div>
+<div class="mt-4 rounded-[24px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between"><h3 class="text-[11px] font-semibold">附近好住处</h3><a class="text-[9px] text-coral" href="booking.html">全部 18 家</a></div>
+<a class="group mt-3 flex gap-3" href="booking.html">
+<div class="h-[76px] w-20 shrink-0 overflow-hidden rounded-xl bg-[#9CAF9D]"><img alt="White lake-view guesthouse in Shuanglang" class="h-full w-full object-cover transition group-hover:scale-105" src="assets/img/generated_images_2026-10-29_7fe52039cc514e3381146bee63cf7e4d.jpg"></div>
+<div class="min-w-0"><p class="truncate text-[11px] font-semibold">洱海醒来 · 海景白房子</p><div class="mt-1 flex items-center gap-1 text-[8px] text-ink/40"><iconify-icon class="text-sun" icon="mdi:star"></iconify-icon>4.9 · 双廊 · 距湖 30m</div><p class="mt-2 text-[11px] font-semibold text-pine">¥698 <span class="text-[8px] font-normal text-ink/35">/ 晚起</span></p></div>
+</a>
+<a class="group mt-3 flex gap-3 border-t border-line pt-3" href="booking.html">
+<div class="h-[76px] w-20 shrink-0 overflow-hidden rounded-xl bg-[#B7A68A]"><img alt="Courtyard guesthouse in Dali old town" class="h-full w-full object-cover transition group-hover:scale-105" src="assets/img/generated_images_2026-10-29_d6803ed8156d4b179114c637cb39cdfe.jpg"></div>
+<div class="min-w-0"><p class="truncate text-[11px] font-semibold">喜洲田边 · 白族小院</p><div class="mt-1 flex items-center gap-1 text-[8px] text-ink/40"><iconify-icon class="text-sun" icon="mdi:star"></iconify-icon>4.8 · 喜洲 · 稻田景</div><p class="mt-2 text-[11px] font-semibold text-pine">¥458 <span class="text-[8px] font-normal text-ink/35">/ 晚起</span></p></div>
+</a>
+</div>
+</aside>
+</section>
+<section class="border-y border-line bg-[#EFE9DC]/65">
+<div class="mx-auto max-w-[1240px] px-6 py-16">
+<div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+<div><p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">旅人故事</p><h2 class="mt-2 font-display text-[32px] font-semibold">去过大理的人，还写了这些</h2></div>
+<a class="flex items-center gap-2 text-[11px] font-semibold text-pine hover:text-coral" href="guides.html">更多大理游记 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>
+</div>
+<div class="grid gap-4 md:grid-cols-3">
+<a class="group flex gap-4 rounded-[22px] bg-cream p-3 transition hover:shadow-card" href="guide-detail.html"><div class="h-28 w-28 shrink-0 overflow-hidden rounded-[17px] bg-[#99AE9B]"><img alt="Traveler in rice fields in Dali" class="h-full w-full object-cover transition group-hover:scale-105" src="assets/img/generated_images_2026-10-29_1ef26929b3f14f60af4d11dc9adee058.jpg"></div><div class="flex flex-col justify-center py-1 pr-2"><p class="text-[8px] text-ink/35">4 天 3 晚 · 慢行</p><h3 class="mt-1.5 font-display text-[17px] font-semibold leading-6">在大理住进风里</h3><p class="mt-1 text-[9px] text-ink/40">林小满 · 328 人收藏</p></div></a>
+<a class="group flex gap-4 rounded-[22px] bg-cream p-3 transition hover:shadow-card" href="guide-detail.html"><div class="h-28 w-28 shrink-0 overflow-hidden rounded-[17px] bg-[#B3A087]"><img alt="Coffee shop on Dali old town street" class="h-full w-full object-cover transition group-hover:scale-105" src="assets/img/generated_images_2026-10-29_edf22688a5324401884c49f66ffea26e.jpg"></div><div class="flex flex-col justify-center py-1 pr-2"><p class="text-[8px] text-ink/35">在地美食 · 市场</p><h3 class="mt-1.5 font-display text-[17px] font-semibold leading-6">大理菜市场吃逛指南</h3><p class="mt-1 text-[9px] text-ink/40">阿川 · 196 人收藏</p></div></a>
+<a class="group flex gap-4 rounded-[22px] bg-cream p-3 transition hover:shadow-card" href="guide-detail.html"><div class="h-28 w-28 shrink-0 overflow-hidden rounded-[17px] bg-[#879B91]"><img alt="Cangshan mountain trail with clouds" class="h-full w-full object-cover transition group-hover:scale-105" src="assets/img/generated_images_2026-10-29_75c469590b7f4ec7ac5915795b3d2b58.jpg"></div><div class="flex flex-col justify-center py-1 pr-2"><p class="text-[8px] text-ink/35">轻徒步 · 苍山</p><h3 class="mt-1.5 font-display text-[17px] font-semibold leading-6">雨后走玉带路，值不值得？</h3><p class="mt-1 text-[9px] text-ink/40">周末去野 · 241 人收藏</p></div></a>
+</div>
+</div>
+</section>
+<section class="pb-16">
+<div class="mx-auto max-w-[1240px] px-6">
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+<div><p class="text-[10px] font-semibold uppercase tracking-[0.28em] text-coral">顺路看看</p><h2 class="mt-2 font-display text-[30px] font-semibold">你可能还想去</h2></div>
+<a class="flex items-center gap-2 text-[11px] font-semibold text-pine hover:text-coral" href="destinations.html">全部目的地 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>
+</div>
+<div class="grid gap-4 md:grid-cols-3" id="relatedGrid" data-sh="related"></div>
+</div>
+</section>
+</main>
+<footer class="bg-ink text-cream">
+<div class="mx-auto grid max-w-[1240px] gap-10 px-6 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+<div><a class="flex items-center gap-3 text-cream" href="home.html"><span class="grid h-10 w-10 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span><span class="font-display text-[22px] font-bold tracking-[0.16em]">山海行</span></a><p class="mt-5 max-w-[260px] text-[11px] leading-6 text-cream/50">把目的地灵感、当地人攻略、特色住宿与门票体验，放进同一趟旅程。</p><div class="mt-6 flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:wechat"></iconify-icon></span><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:instagram"></iconify-icon></span><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:book-open-variant"></iconify-icon></span><span class="ml-1 text-[10px] text-cream/35">@山海行</span></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">开始旅行</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="destinations.html">目的地灵感</a><a class="hover:text-sun" href="guides.html">攻略与游记</a><a class="hover:text-sun" href="booking.html">住宿门票预订</a><a class="hover:text-sun" href="publish.html">发布旅行记录</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="profile.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="login.html">账号与安全</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行管家</h3><p class="mt-4 text-[11px] leading-6 text-cream/50">每天 08:00 - 20:00<br>400-820-2026</p><p class="mt-4 text-[10px] leading-5 text-cream/30">愿你每一次出发，<br>都抵达心里的那处山海。</p></div>
+</div>
+<div class="border-t border-white/10"><div class="mx-auto flex max-w-[1240px] flex-col gap-2 px-6 py-5 text-[9px] tracking-wide text-cream/30 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 山海行旅行 · Shanhai Travel. 本站为产品原型演示。</p><p class="flex gap-5"><a class="hover:text-cream/60" href="home.html">隐私说明</a><a class="hover:text-cream/60" href="home.html">服务条款</a><span>浙ICP备 2026001288 号</span></p></div></div>
+</footer>
+
+
+
+
+
+<script>
+/* 目的地详情页 · 真实数据渲染（只依赖 window.SH，来自 js/api.js + js/site.js） */
+(function () {
+  'use strict';
+
+  var SH = window.SH;
+  if (!SH || !SH.API) { return; }
+
+  var REGION_TEXT = { southwest: '西南', south: '华南', east: '华东', north: '华北', central: '华中', northwest: '西北', northeast: '东北' };
+  var CATEGORY_TEXT = { nature: '自然风光', culture: '人文烟火', food: '在地美食', city: '城市漫游', island: '海岛度假', mountain: '山地徒步', ancient: '古镇古村', lake: '湖光山色', coast: '海岸线' };
+
+  var destId = Number(SH.query('id')) || 1;
+  var state = { data: null, score: 0, expanded: false };
+
+  function el(sel, root) { return (root || document).querySelector(sel); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function fill(sel, text) {
+    var node = el(sel);
+    if (node) { node.textContent = (text === null || text === undefined) ? '' : String(text); }
+    return node;
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function money(v) { return SH.money(num(v)); }
+  function cityOf(d) { return String(d.name || '').split('·')[0].trim() || String(d.name || '目的地'); }
+  function esc(v) { return SH.esc ? SH.esc(v === null || v === undefined ? '' : v) : String(v || ''); }
+  function dateText(v) { try { return SH.fmtDate ? (SH.fmtDate(v) || '') : String(v || ''); } catch (e) { return String(v || ''); } }
+
+  /* 3,4,5,9,10,11 -> 3-5 月 / 9-11 月 */
+  function monthRange(raw) {
+    var list = String(raw || '').split(/[^0-9]+/).filter(function (s) { return s !== ''; }).map(Number).sort(function (a, b) { return a - b; });
+    if (!list.length) { return '四季皆宜'; }
+    var parts = [], start = list[0], prev = list[0];
+    for (var i = 1; i < list.length; i += 1) {
+      if (list[i] === prev + 1) { prev = list[i]; } else { parts.push(start === prev ? String(start) : start + '-' + prev); start = prev = list[i]; }
+    }
+    parts.push(start === prev ? String(start) : start + '-' + prev);
+    return parts.map(function (p) { return p + ' 月'; }).join(' / ');
+  }
+
+  function stars(score) {
+    var out = '', n = Math.round(num(score));
+    for (var i = 1; i <= 5; i += 1) {
+      out += '<iconify-icon class="' + (i <= n ? '' : 'opacity-25') + '" icon="mdi:star"></iconify-icon>';
+    }
+    return out;
+  }
+
+  /* ---------- 头部 / 概览 ---------- */
+  function renderHero(d) {
+    var city = cityOf(d);
+    var crumb = [REGION_TEXT[d.region] || d.region || '', city].filter(Boolean).join(' · ');
+    fill('[data-sh=breadcrumb]', crumb);
+    fill('[data-sh=eyebrow]', String(d.subtitle || '').toUpperCase());
+    fill('[data-sh=name]', d.name);
+    fill('[data-sh=summary]', d.summary || '');
+    fill('[data-sh=ratingLine]', num(d.rating).toFixed(1) + ' · ' + num(d.review_count) + ' 条评价');
+    fill('[data-sh=daysLine]', d.days_suggest || '');
+    fill('[data-sh=weather]', d.temperature ? '今天 ' + d.temperature : '实时天气待更新');
+
+    var badge = el('[data-sh=badge]');
+    if (badge) {
+      if (d.badge) { badge.textContent = d.badge; } else { badge.classList.add('hidden'); }
+    }
+    fill('[data-sh=category]', CATEGORY_TEXT[d.category] || d.category || '旅行目的地');
+
+    var hero = el('[data-sh=hero]');
+    if (hero && d.theme_color) { hero.style.backgroundColor = d.theme_color; }
+    var cover = el('[data-sh=cover]');
+    if (cover) {
+      cover.src = SH.img(d.cover_image);
+      cover.alt = d.name || '目的地封面';
+    }
+
+    fill('[data-sh=bestMonths]', monthRange(d.best_months));
+    fill('[data-sh=temperature]', d.temperature || '—');
+    fill('[data-sh=daysSuggest]', d.days_suggest || '—');
+    fill('[data-sh=budget]', money(d.price_from) + ' 起');
+    fill('[data-sh=ratingBig]', num(d.rating).toFixed(1));
+    fill('#reviewCount', num(d.review_count));
+
+    var why = el('[data-sh=whyTitle]');
+    if (why) { why.textContent = why.textContent.replace(/大理/g, city); }
+
+    var body = el('#overviewBody');
+    if (body) {
+      var paras = String(d.description || '').split(/\r?\n\s*\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!paras.length) { paras = [String(d.summary || '')]; }
+      body.innerHTML = paras.map(function (p) { return '<p class="text-[12px] leading-7 text-ink/58">' + esc(p) + '</p>'; }).join('');
+    }
+  }
+
+  /* ---------- 相册 ---------- */
+  function renderGallery(d) {
+    var host = el('#galleryGrid');
+    if (!host) { return; }
+    var list = (d.images || []).slice();
+    if (!list.length && d.cover_image) { list = [{ id: 'cover', image: d.cover_image, caption: d.name }]; }
+    if (!list.length) {
+      host.innerHTML = '<p class="col-span-full rounded-[22px] border border-dashed border-line bg-cream p-8 text-center text-[11px] text-ink/45">还没有旅人上传照片，欢迎你成为第一个。</p>';
+    } else {
+      host.innerHTML = list.map(function (img, i) {
+        return '<figure class="group overflow-hidden rounded-[22px] border border-line bg-cream">'
+          + '<div class="relative h-56 overflow-hidden bg-[#9DAF9C]">'
+          + '<img alt="' + esc(img.caption || d.name) + '" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" src="' + esc(SH.img(img.image)) + '">'
+          + '</div>'
+          + '<figcaption class="flex items-center justify-between gap-3 px-4 py-3 text-[10px] text-ink/50">'
+          + '<span class="truncate">' + esc(img.caption || '目的地影像') + '</span>'
+          + '<span class="shrink-0 text-ink/30">' + (i + 1) + ' / ' + list.length + '</span>'
+          + '</figcaption></figure>';
+      }).join('');
+    }
+    fill('[data-sh=galleryCount]', list.length);
+    var meta = el('[data-sh=galleryMeta]');
+    if (meta) { meta.textContent = '由到访旅人上传，共 ' + list.length + ' 张 · 已按光线与季节整理。'; }
+  }
+
+  /* ---------- 门票 ---------- */
+  function updateTicketTotal() {
+    var boxes = all('#ticketList input[type=checkbox]');
+    var picked = boxes.filter(function (b) { return b.checked; });
+    var total = picked.reduce(function (sum, b) { return sum + num(b.getAttribute('data-price')); }, 0);
+    fill('#ticketTotal', money(total));
+    fill('#ticketQty', picked.length + ' 张');
+    fill('#ticketName', picked.length ? picked.map(function (b) { return b.getAttribute('data-name') || '门票'; }).join(' + ') : '未选择票种');
+  }
+
+  function renderTickets(d) {
+    var host = el('#ticketList');
+    if (!host) { return; }
+    var list = d.tickets || [];
+    if (!list.length) {
+      host.innerHTML = '<p class="rounded-[22px] border border-dashed border-line bg-cream p-6 text-center text-[11px] text-ink/45">该目的地暂未开放线上购票，可以在当地景区门口购买。</p>';
+      updateTicketTotal();
+      return;
+    }
+    host.innerHTML = list.map(function (t, i) {
+      return '<label class="flex cursor-pointer items-start gap-4 rounded-[22px] border border-line bg-cream p-5 transition has-[:checked]:border-pine has-[:checked]:bg-[#E7F0E8]">'
+        + '<input class="mt-1 h-4 w-4 shrink-0 accent-[#0E5A52]" data-name="' + esc(t.name) + '" data-price="' + num(t.price) + '" type="checkbox" value="' + esc(t.id) + '"' + (i === 0 ? ' checked' : '') + '>'
+        + '<div class="min-w-0 flex-1">'
+        + '<div class="flex items-start justify-between gap-3">'
+        + '<div class="min-w-0"><h3 class="text-[13px] font-semibold">' + esc(t.name) + '</h3>'
+        + (t.description ? '<p class="mt-1 text-[10px] leading-5 text-ink/45">' + esc(t.description) + '</p>' : '')
+        + '</div>'
+        + '<p class="shrink-0 font-display text-[19px] font-semibold text-pine">' + money(t.price) + '</p>'
+        + '</div>'
+        + '<div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[9px] text-ink/45">'
+        + (t.ticket_type ? '<span class="rounded-full bg-sand px-2 py-0.5">' + esc(t.ticket_type) + '</span>' : '')
+        + '<span class="rounded-full bg-sand px-2 py-0.5">余票 ' + (t.stock === null || t.stock === undefined ? '充足' : num(t.stock)) + '</span>'
+        + (num(t.original_price) > num(t.price) ? '<span class="rounded-full bg-sand px-2 py-0.5 line-through">' + money(t.original_price) + '</span>' : '')
+        + '</div></div></label>';
+    }).join('');
+    all('#ticketList input[type=checkbox]').forEach(function (box) {
+      box.addEventListener('change', updateTicketTotal);
+    });
+    updateTicketTotal();
+
+    var buy = el('#destinationBuyButton');
+    if (buy) { buy.setAttribute('href', 'booking.html?destinationId=' + encodeURIComponent(d.id)); }
+  }
+
+  /* ---------- 当地体验 ---------- */
+  function renderExperiences(d) {
+    var host = el('#experienceGrid');
+    if (!host) { return; }
+    var list = d.experiences || [];
+    if (!list.length) {
+      host.innerHTML = '<p class="col-span-full rounded-[22px] border border-dashed border-line bg-cream p-8 text-center text-[11px] text-ink/45">目的地正在准备当地体验，稍后再来看看。</p>';
+      return;
+    }
+    var bookHref = 'booking.html?destinationId=' + encodeURIComponent(d.id);
+    host.innerHTML = list.map(function (x) {
+      return '<div class="group overflow-hidden rounded-[24px] border border-line bg-cream">'
+        + '<div class="relative h-52 overflow-hidden bg-[#9DAF9C]">'
+        + '<img alt="' + esc(x.title) + '" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" src="' + esc(SH.img(x.image)) + '">'
+        + (x.duration ? '<span class="absolute left-4 top-4 rounded-full bg-cream/90 px-3 py-1.5 text-[9px] font-semibold">' + esc(x.duration) + '</span>' : '')
+        + '</div>'
+        + '<div class="p-5">'
+        + '<div class="flex items-start justify-between gap-3">'
+        + '<h3 class="font-display text-[21px] font-semibold">' + esc(x.title) + '</h3>'
+        + '<span class="shrink-0 font-display text-[19px] font-semibold text-pine">' + money(x.price) + '</span>'
+        + '</div>'
+        + (x.description ? '<p class="mt-2 text-[10px] leading-5 text-ink/45">' + esc(x.description) + '</p>' : '')
+        + '<div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-[9px] text-ink/40">'
+        + '<span>' + esc(x.duration || '按预约时间出发') + '</span>'
+        + '<a class="flex items-center gap-1 font-semibold text-coral" href="' + bookHref + '">立即预订 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>'
+        + '</div></div></div>';
+    }).join('');
+  }
+
+  /* ---------- 评论 ---------- */
+  function reviewCard(c) {
+    return '<article class="rounded-[22px] border border-line bg-cream p-5">'
+      + '<div class="flex items-center justify-between gap-4">'
+      + '<div class="flex items-center gap-3">'
+      + '<span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#C49A7D] text-[14px] text-white">' + esc(c.avatar || '🌿') + '</span>'
+      + '<div><p class="text-[11px] font-semibold">' + esc(c.display_name || '旅人') + '</p>'
+      + '<p class="mt-0.5 text-[9px] text-ink/35">' + esc(dateText(c.created_at)) + '</p></div>'
+      + '</div>'
+      + '<div class="flex shrink-0 gap-0.5 text-[12px] text-sun">' + stars(c.rating) + '</div>'
+      + '</div>'
+      + '<p class="mt-3 text-[11px] leading-6 text-ink/60">' + esc(c.content) + '</p></article>';
+  }
+
+  function renderReviews() {
+    var d = state.data, list = (d && d.comments) || [];
+    var host = el('#reviewsList');
+    fill('[data-sh=reviewTabCount]', list.length);
+    fill('#reviewCount', num(d && d.review_count));
+    if (!host) { return; }
+    if (!list.length) {
+      host.innerHTML = '<p class="rounded-[22px] border border-dashed border-line bg-cream p-6 text-center text-[11px] text-ink/45">还没有旅人留下评价，来写第一条吧。</p>';
+    } else {
+      var shown = state.expanded ? list : list.slice(0, 3);
+      host.innerHTML = shown.map(reviewCard).join('');
+    }
+    var more = el('#moreReviewsButton');
+    if (more) {
+      if (list.length <= 3) { more.classList.add('hidden'); }
+      else {
+        more.classList.remove('hidden');
+        more.innerHTML = (state.expanded ? '收起评价' : '查看全部 ' + list.length + ' 条评价') + ' <iconify-icon icon="mdi:arrow-right"></iconify-icon>';
+      }
+    }
+  }
+
+  function renderMyComments() {
+    var host = el('#myComments');
+    if (!host) { return; }
+    var me = SH.isLogged && SH.isLogged() ? SH.user() : null;
+    var myName = me ? (me.displayName || me.username || '') : '';
+    var mine = myName ? ((state.data.comments || []).filter(function (c) { return c.display_name === myName; })) : [];
+    if (!mine.length) { host.innerHTML = ''; return; }
+    host.innerHTML = mine.map(function (c) {
+      var text = String(c.content || '');
+      return '<div class="rounded-[16px] border border-line bg-white px-3 py-2">'
+        + '<div class="flex items-center justify-between gap-2">'
+        + '<span class="min-w-0 truncate text-[10px] font-semibold">' + esc(text.length > 18 ? text.slice(0, 18) + '…' : text) + '</span>'
+        + '<span class="flex shrink-0 gap-0.5 text-[9px] text-sun">' + stars(c.rating) + '</span>'
+        + '</div>'
+        + '<p class="mt-0.5 text-[8px] text-ink/35">' + esc(dateText(c.created_at)) + '</p></div>';
+    }).join('');
+  }
+
+  /* ---------- 相关推荐 ---------- */
+  function renderRelated(d) {
+    var grid = el('#relatedGrid');
+    if (!grid) { return; }
+    var list = d.related || [];
+    var section = grid.closest('section');
+    if (!list.length) { if (section) { section.classList.add('hidden'); } return; }
+    grid.innerHTML = list.map(function (r) {
+      var meta = [money(r.price_from) + ' 起'];
+      if (num(r.rating)) { meta.push(num(r.rating).toFixed(1) + ' 分'); }
+      return '<a class="group flex gap-4 rounded-[22px] bg-cream p-3 transition hover:shadow-card" href="destination-detail.html?id=' + encodeURIComponent(r.id) + '">'
+        + '<div class="h-28 w-28 shrink-0 overflow-hidden rounded-[17px] bg-[#99AE9B]">'
+        + '<img alt="' + esc(r.name) + '" class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" src="' + esc(SH.img(r.cover_image)) + '">'
+        + '</div>'
+        + '<div class="flex min-w-0 flex-col justify-center py-1 pr-2">'
+        + '<p class="text-[8px] text-ink/35">' + esc(r.days_suggest || '') + '</p>'
+        + '<h3 class="mt-1.5 font-display text-[17px] font-semibold leading-6">' + esc(r.name) + '</h3>'
+        + '<p class="mt-1 text-[9px] text-ink/40">' + esc(meta.join(' · ')) + '</p>'
+        + '</div></a>';
+    }).join('');
+  }
+
+  /* ---------- 侧栏套餐 ---------- */
+  function renderPackage(d) {
+    var pkg = (d.packages || [])[0];
+    fill('[data-sh=pkgRating]', num(d.rating).toFixed(1));
+    fill('[data-sh=pkgSold]', '· ' + num(d.review_count) + ' 条评价');
+    var includes = el('[data-sh=pkgIncludes]');
+    var original = el('[data-sh=pkgOriginal]');
+    if (!pkg) {
+      fill('[data-sh=pkgTitle]', d.name);
+      fill('#tripPrice', money(d.price_from));
+      if (includes) { includes.textContent = d.days_suggest || '自由安排行程'; }
+      if (original) { original.classList.add('hidden'); }
+      return;
+    }
+    fill('[data-sh=pkgTitle]', pkg.title);
+    fill('#tripPrice', money(pkg.price));
+    if (includes) { includes.textContent = pkg.includes || ''; }
+    if (original) {
+      if (num(pkg.price) && num(d.price_from) > num(pkg.price)) { original.textContent = money(d.price_from); } else { original.classList.add('hidden'); }
+    }
+    var sold = el('[data-sh=pkgSold]');
+    if (sold) { sold.textContent = '· ' + (pkg.days || d.days_suggest || ''); }
+    var room = el('#roomSelect');
+    if (room) {
+      room.addEventListener('change', function () { fill('#tripPrice', money(room.value || pkg.price)); });
+    }
+  }
+
+  /* ---------- 收藏 ---------- */
+  function paintFavorite(on) {
+    var btn = el('#favoriteButton'), icon = el('#favoriteIcon'), text = el('#favoriteText');
+    if (!btn) { return; }
+    if (text) { text.textContent = on ? '已收藏' : '收藏'; }
+    if (icon) { icon.setAttribute('icon', on ? 'mdi:heart' : 'mdi:heart-outline'); }
+    btn.classList.toggle('bg-sun', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', (on ? '取消收藏 ' : '收藏 ') + (state.data ? state.data.name : ''));
+  }
+
+  function initFavorite() {
+    var btn = el('#favoriteButton');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      if (!state.data) { return; }
+      if (SH.isLogged && !SH.isLogged()) { SH.requireLogin(); return; }
+      btn.disabled = true;
+      SH.API.toggleFavorite('destination', state.data.id).then(function (res) {
+        var payload = (res && res.data) || res || {};
+        var on = payload.favorited !== undefined ? !!payload.favorited : !btn.classList.contains('bg-sun');
+        paintFavorite(on);
+        SH.toast(on ? '已加入收藏' : '已取消收藏');
+      }).catch(function (err) {
+        SH.toast((err && err.message) || '收藏失败，请稍后再试', 'error');
+      }).then(function () { btn.disabled = false; });
+    });
+  }
+
+  /* ---------- 评分星星 ---------- */
+  function paintStars() {
+    all('#ratingStars button').forEach(function (b) {
+      var n = num(b.getAttribute('data-score'));
+      var on = n <= state.score;
+      b.classList.toggle('text-sun', on);
+      b.classList.toggle('text-ink/20', !on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    fill('#myRatingText', state.score ? state.score + ' 星' : '未评分');
+    var hint = el('#ratingHint');
+    if (hint) { hint.textContent = state.score ? '当前选择 ' + state.score + ' 星，提交前可以随时改。' : '点亮第 n 颗星就是 n 星评分，会和评论一起提交。'; }
+  }
+
+  function initStars() {
+    var host = el('#ratingStars');
+    if (!host) { return; }
+    all('button', host).forEach(function (b) {
+      b.addEventListener('click', function () { state.score = num(b.getAttribute('data-score')); paintStars(); });
+      b.addEventListener('mouseenter', function () {
+        var hover = num(b.getAttribute('data-score'));
+        all('button', host).forEach(function (x) {
+          var on = num(x.getAttribute('data-score')) <= hover || num(x.getAttribute('data-score')) <= state.score;
+          x.classList.toggle('text-sun', on);
+          x.classList.toggle('text-ink/20', !on);
+        });
+      });
+    });
+    host.addEventListener('mouseleave', paintStars);
+    paintStars();
+  }
+
+  /* ---------- 提交评论 ---------- */
+  function initComment() {
+    var input = el('#commentInput'), btn = el('#commentButton');
+    if (!btn || !input) { return; }
+    var label = btn.innerHTML;
+    if (SH.isLogged && !SH.isLogged()) {
+      input.setAttribute('placeholder', '登录后即可写下你的真实感受，点「提交评论」会先带你登录。');
+    }
+    btn.addEventListener('click', function () {
+      if (!state.data) { return; }
+      if (SH.isLogged && !SH.isLogged()) { SH.requireLogin(); return; }
+      var content = String(input.value || '').trim();
+      if (!content) { SH.toast('先写点内容再发布', 'error'); input.focus(); return; }
+      if (!state.score) { SH.toast('点一下星星给个评分吧', 'error'); return; }
+      btn.disabled = true;
+      btn.textContent = '发布中…';
+      SH.API.commentDestination(state.data.id, { content: content, rating: state.score }).then(function (res) {
+        var me = SH.user ? (SH.user() || {}) : {};
+        var saved = (res && res.data && res.data.id ? res.data : res) || {};
+        var comment = {
+          id: saved.id || ('local-' + Date.now()),
+          content: saved.content || content,
+          rating: num(saved.rating) || state.score,
+          created_at: saved.created_at || new Date().toISOString(),
+          display_name: saved.display_name || me.displayName || me.username || '我',
+          avatar: saved.avatar || me.avatar || '🌿'
+        };
+        state.data.comments = [comment].concat(state.data.comments || []);
+        state.data.review_count = num(state.data.review_count) + 1;
+        renderReviews();
+        renderMyComments();
+        fill('#reviewCount', state.data.review_count);
+        input.value = '';
+        state.score = 0;
+        paintStars();
+        SH.toast('评论已发布');
+      }).catch(function (err) {
+        SH.toast((err && err.message) || '评论发布失败，请稍后再试', 'error');
+      }).then(function () {
+        btn.disabled = false;
+        btn.innerHTML = label;
+      });
+    });
+  }
+
+  /* ---------- 其它交互 ---------- */
+  function initTabs() {
+    var buttons = all('.tab-button'), panels = all('.tab-panel');
+    function activate(name) {
+      buttons.forEach(function (b) {
+        var on = b.getAttribute('data-tab') === name;
+        b.classList.toggle('border-b-2', on);
+        b.classList.toggle('border-pine', on);
+        b.classList.toggle('font-semibold', on);
+        b.classList.toggle('text-ink', on);
+        b.classList.toggle('text-ink/45', !on);
+      });
+      panels.forEach(function (p) { p.classList.toggle('hidden', p.id !== 'panel-' + name); });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { activate(b.getAttribute('data-tab')); });
+    });
+    if (buttons.length) { activate(buttons[0].getAttribute('data-tab') || 'overview'); }
+  }
+
+  function initMore() {
+    var more = el('#moreReviewsButton');
+    if (!more) { return; }
+    more.addEventListener('click', function () { state.expanded = !state.expanded; renderReviews(); });
+  }
+
+  function initAsk() {
+    var ask = el('#askButton'), feedback = el('#askFeedback');
+    if (!ask) { return; }
+    ask.addEventListener('click', function () {
+      if (!feedback) { return; }
+      feedback.classList.remove('hidden');
+      feedback.textContent = '行程顾问正在整理：可以先在「门票」「当地体验」里挑，或直接点右侧「立即预订」进入下单页。';
+    });
+  }
+
+  /* 静态文案里的“大理”跟着目的地走（不动已渲染的 API 内容） */
+  function adaptCity(root, city) {
+    if (!root || !city || city === '大理') { return; }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) { nodes.push(node); }
+    nodes.forEach(function (t) {
+      if (t.parentElement && t.parentElement.closest('#reviewsList,#myComments,#relatedGrid,#galleryGrid,#experienceGrid,#ticketList')) { return; }
+      if (/大理/.test(t.nodeValue)) { t.nodeValue = t.nodeValue.replace(/大理/g, city); }
+    });
+  }
+
+  /* ---------- 404 / 失败 ---------- */
+  function renderMissing() {
+    var main = el('main');
+    if (!main) { return; }
+    main.innerHTML = '<section class="mx-auto max-w-[720px] px-6 py-24 text-center">'
+      + '<p class="text-[10px] font-semibold uppercase tracking-[0.3em] text-coral">404</p>'
+      + '<h1 class="mt-3 font-display text-[34px] font-semibold">目的地不存在</h1>'
+      + '<p class="mt-4 text-[12px] leading-7 text-ink/50">这个目的地可能已经下线，或者链接里的编号写错了。</p>'
+      + '<div class="mt-8 flex flex-wrap items-center justify-center gap-3">'
+      + '<a class="flex h-11 items-center justify-center gap-2 rounded-full bg-pine px-6 text-[11px] font-semibold text-cream transition hover:bg-coral" href="home.html">回首页 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>'
+      + '<a class="flex h-11 items-center justify-center rounded-full border border-ink/15 px-6 text-[11px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" href="destinations.html">看全部目的地</a>'
+      + '</div></section>';
+  }
+
+  function renderLoadError(message) {
+    var main = el('main');
+    if (!main) { return; }
+    main.innerHTML = '<section class="mx-auto max-w-[720px] px-6 py-24 text-center">'
+      + '<h1 class="font-display text-[28px] font-semibold">内容暂时加载不出来</h1>'
+      + '<p class="mt-3 text-[12px] leading-7 text-ink/50">' + esc(message || '请检查网络后再试一次。') + '</p>'
+      + '<button class="mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-pine px-6 text-[11px] font-semibold text-cream" id="reloadButton" type="button">重新加载</button>'
+      + '</section>';
+    var again = el('#reloadButton');
+    if (again) { again.addEventListener('click', function () { window.location.reload(); }); }
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot(d) {
+    state.data = d;
+    document.title = (d.name || '目的地详情') + ' · 山海行旅';
+    initTabs();
+    initMore();
+    initAsk();
+    initStars();
+    initFavorite();
+    initComment();
+    adaptCity(el('main'), cityOf(d));
+    renderHero(d);
+    renderGallery(d);
+    renderTickets(d);
+    renderExperiences(d);
+    renderReviews();
+    renderMyComments();
+    renderRelated(d);
+    renderPackage(d);
+    paintFavorite(!!d.favorited);
+
+    var buy = el('#destinationBuyButton');
+    if (buy) { buy.setAttribute('href', 'booking.html?destinationId=' + encodeURIComponent(d.id)); }
+  }
+
+  SH.API.destination(destId).then(function (res) {
+    var d = res && res.data && res.data.id ? res.data : res;
+    if (!d || !d.id) { throw new Error('目的地数据为空'); }
+    boot(d);
+  }).catch(function (err) {
+    if (err && err.status === 404) { renderMissing(); return; }
+    if (err && err.status === 401) { SH.requireLogin(); return; }
+    SH.toast((err && err.message) || '加载失败，请稍后再试', 'error');
+    renderLoadError(err && err.message);
+  });
+}());
+</script>
+</body></html>

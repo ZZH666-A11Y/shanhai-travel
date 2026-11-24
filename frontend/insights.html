@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style id="mb-code-iframe-style">
+  html, body { margin: 0; width: 100%; min-height: 100%; }
+  html { --uiWidth: 100% !important; --uiHeight: 100% !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+</style>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>平台流量看板｜山海行</title>
+<meta content="山海行平台流量看板：景点访问量、订单转化、地区热度与类别分布，图表均由后端统计接口实时驱动。" name="description">
+<script src="js\tailwindcss.js"></script>
+<script src="js\iconify-icon.min.js"></script>
+  <script src="js\mdi-icons.js"></script>
+<script src="js\api.js"></script>
+<script src="js\site.js"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: '#F6F2E9',
+            cream: '#FFFCF6',
+            ink: '#12312E',
+            pine: '#0E5A52',
+            moss: '#6F8F7C',
+            coral: '#E9663F',
+            sun: '#F0C264',
+            line: '#E4DDCF'
+          },
+          fontFamily: {
+            display: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 24px 70px -36px rgba(18,49,46,.4)',
+            card: '0 14px 34px -24px rgba(18,49,46,.28)'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-sand font-sans text-ink antialiased">
+<div class="bg-ink text-[11px] tracking-wide text-cream/70">
+<div class="mx-auto flex h-9 max-w-[1240px] items-center justify-between px-6">
+<p class="flex items-center gap-2">
+<iconify-icon class="text-[14px] text-sun" icon="mdi:compass-rose"></iconify-icon>
+        山海行 · 把假期过成故事
+      </p>
+<div class="flex items-center gap-6">
+<span class="hidden items-center gap-1.5 sm:flex">
+<iconify-icon class="text-[13px]" icon="mdi:account-tie"></iconify-icon>
+          运营后台 · 管理员
+        </span>
+<a class="transition hover:text-sun" href="profile.html">订单中心</a>
+<a class="transition hover:text-sun" href="home.html">返回前台</a>
+</div>
+</div>
+</div>
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-sand/95 backdrop-blur-md">
+<div class="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6">
+<a aria-label="山海行首页" class="flex items-center gap-3" href="home.html">
+<span class="grid h-10 w-10 place-items-center rounded-full bg-pine text-cream">
+<iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon>
+</span>
+<span class="flex flex-col">
+<span class="font-display text-[22px] font-bold leading-none tracking-[0.16em]">山海行</span>
+<span class="mt-1 text-[8px] font-medium uppercase tracking-[0.3em] text-ink/45">Shanhai Travel</span>
+</span>
+</a>
+<nav class="-mx-1 hidden items-center gap-1 text-[14px] font-medium text-ink/60 lg:flex">
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="home.html">首页</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="destinations.html">目的地</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="guides.html">攻略游记</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="booking.html">预订服务</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="profile.html">我的行程</a>
+<a class="relative inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-coral" href="admin.html">管理后台</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="insights.html">流量看板</a>
+</nav>
+<div class="flex items-center gap-3">
+<span class="hidden h-10 items-center gap-2 rounded-full border border-ink/15 px-4 text-[10px] text-ink/50 sm:flex">
+<iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-month-outline"></iconify-icon>
+<span id="updatedAt">数据更新至 —</span>
+        </span>
+<a class="flex h-10 items-center gap-2 rounded-full bg-pine px-5 text-[13px] font-semibold text-cream transition hover:bg-ink" href="profile.html">
+<iconify-icon class="text-[17px]" icon="mdi:account-circle-outline"></iconify-icon>
+          管理员
+        </a>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-[1240px] px-6 pb-20 pt-7">
+<div class="flex flex-wrap items-end justify-between gap-5">
+<div>
+<div class="flex items-center gap-2 text-[10px] text-ink/40">
+<a class="hover:text-pine" href="home.html">首页</a>
+<iconify-icon class="text-[12px]" icon="mdi:chevron-right"></iconify-icon>
+<span class="text-ink/65">运营 · 流量看板</span>
+</div>
+<p class="mb-3 mt-6 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-coral"><span class="h-px w-7 bg-coral"></span>流量与推荐</p>
+<h1 class="font-display text-[40px] font-semibold leading-tight">大家都在找<span class="text-pine">哪一片山海</span></h1>
+<p class="mt-3 max-w-[560px] text-[12px] leading-7 text-ink/55">景点访问、门票订单、攻略阅读与评论互动的汇总视图，用于调整推荐位与轮播策略。</p>
+<p class="mt-3 flex items-center gap-1.5 text-[9px] text-ink/40" id="insightNote"><iconify-icon class="text-[13px] text-coral" icon="mdi:information-outline"></iconify-icon><span>数据加载中…</span></p>
+</div>
+<div class="flex flex-wrap items-center justify-end gap-3">
+<button class="flex h-10 items-center gap-2 rounded-full border border-ink/20 px-4 text-[11px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" id="exportCsv" type="button">
+<iconify-icon class="text-[16px]" icon="mdi:download-outline"></iconify-icon>
+          导出 CSV
+        </button>
+<div class="flex gap-2 rounded-full border border-line bg-cream p-1" id="rangeTabs">
+<button class="range-tab h-8 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-range="7" type="button">近 7 天</button>
+<button class="range-tab h-8 rounded-full bg-pine px-4 text-[10px] font-semibold text-cream transition" data-range="30" type="button">近 30 天</button>
+<button class="range-tab h-8 rounded-full px-4 text-[10px] font-medium text-ink/50 transition hover:text-pine" data-range="90" type="button">近 90 天</button>
+</div>
+</div>
+</div>
+<div class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>景点访问量</span><iconify-icon class="text-[18px] text-pine" icon="mdi:eye-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-metric="views">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:calendar-range"></iconify-icon><span data-metric-note="views">近 30 天累计</span></p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>门票订单</span><iconify-icon class="text-[18px] text-coral" icon="mdi:ticket-confirmation-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-metric="orders">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:calendar-range"></iconify-icon><span data-metric-note="orders">近 30 天累计</span></p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>成交金额</span><iconify-icon class="text-[18px] text-pine" icon="mdi:cash-multiple"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-metric="amount">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:calendar-range"></iconify-icon><span data-metric-note="amount">近 30 天累计</span></p>
+</div>
+<div class="rounded-[22px] border border-line bg-cream p-5">
+<div class="flex items-center justify-between text-[9px] text-ink/40"><span>平台注册用户</span><iconify-icon class="text-[18px] text-coral" icon="mdi:account-group-outline"></iconify-icon></div>
+<p class="mt-3 font-display text-[30px] font-semibold leading-none" data-metric="users">—</p>
+<p class="mt-2 flex items-center gap-1 text-[9px] text-ink/40"><iconify-icon icon="mdi:account-multiple-check"></iconify-icon><span data-metric-note="users">全部注册账号</span></p>
+</div>
+</div>
+<div class="mt-5 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+<div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 class="font-display text-[22px] font-semibold">访问与订单趋势</h2><p class="mt-1 text-[9px] text-ink/40" id="trendCaption">近 7 天 · 每日景点访问量与门票订单量</p></div>
+<div class="flex items-center gap-4 text-[9px] text-ink/50">
+<span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-pine"></span>访问量</span>
+<span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-coral"></span>订单量</span>
+</div>
+</div>
+<div class="relative mt-5 w-full" id="trendChart"></div>
+<div class="mt-2 flex justify-between text-[8px] text-ink/35" id="trendAxis"></div>
+</div>
+<div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
+<div><h2 class="font-display text-[22px] font-semibold">类别偏好分布</h2><p class="mt-1 text-[9px] text-ink/40">按类别已支付金额统计的门票占比</p></div>
+<div class="mt-5 flex items-center gap-5">
+<div class="relative h-[132px] w-[132px] shrink-0 rounded-full bg-line/60" id="categoryDonut">
+<div class="absolute inset-[15%] grid place-items-center rounded-full bg-cream text-center">
+<div><p class="text-[7px] uppercase tracking-[0.18em] text-ink/35">金额</p><p class="mt-0.5 font-display text-[13px] font-semibold leading-none" id="donutTotal">—</p></div>
+</div>
+</div>
+<div class="min-w-0 flex-1 space-y-2 text-[9px] text-ink/50" id="categoryLegend">
+<p class="text-ink/35">数据加载中…</p>
+</div>
+</div>
+<div class="mt-4 rounded-xl bg-sand/70 px-3 py-2.5 text-[8px] leading-4 text-ink/50"><iconify-icon class="mr-1 align-[-2px] text-[13px] text-coral" icon="mdi:lightbulb-outline"></iconify-icon>推荐策略：金额占比最高的类别适合放首页轮播，金额高但订单少的类别可补充门票权益与套票说明。</div>
+</div>
+</div>
+<div class="mt-5 grid gap-5 lg:grid-cols-2">
+<div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
+<div class="flex items-center justify-between"><div><h2 class="font-display text-[22px] font-semibold">地区热度排行</h2><p class="mt-1 text-[9px] text-ink/40" id="regionCaption">按已支付门票订单排序 · 近 30 天</p></div><span class="rounded-full bg-[#E7F0E8] px-2.5 py-1 text-[8px] font-semibold text-pine">TOP 6</span></div>
+<div class="mt-5 space-y-3.5" id="regionRanking">
+<p class="text-[9px] text-ink/35">数据加载中…</p>
+</div>
+</div>
+<div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
+<div class="flex items-center justify-between"><div><h2 class="font-display text-[22px] font-semibold">热门目的地与推荐位</h2><p class="mt-1 text-[9px] text-ink/40" id="topCaption">按门票订单排序，可快速调整首页推荐</p></div></div>
+<div class="mt-4 flex flex-wrap gap-2" id="topChips">
+<span class="rounded-full bg-sand px-3 py-1.5 text-[9px] text-ink/40">数据加载中…</span>
+</div>
+<div class="mt-5 border-t border-line pt-4">
+<p class="text-[9px] font-semibold uppercase tracking-[0.2em] text-ink/35">订单与金额贡献 · TOP 6</p>
+<div class="mt-3 space-y-3 text-[9px]" id="topList">
+<p class="text-ink/35">数据加载中…</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-5 grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr]">
+<div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
+<h2 class="font-display text-[20px] font-semibold">内容与评论健康度</h2>
+<p class="mt-1 text-[9px] text-ink/40">敏感词过滤规则命中情况</p>
+<div class="mt-4 grid grid-cols-3 gap-3 text-center">
+<div class="rounded-[16px] bg-sand/70 p-3"><p class="font-display text-[22px] font-semibold text-pine">1,284</p><p class="mt-1 text-[8px] text-ink/40">待审评论</p></div>
+<div class="rounded-[16px] bg-[#F8EAE4] p-3"><p class="font-display text-[22px] font-semibold text-coral">37</p><p class="mt-1 text-[8px] text-ink/40">敏感词命中</p></div>
+<div class="rounded-[16px] bg-[#E7F0E8] p-3"><p class="font-display text-[22px] font-semibold text-pine">96.2%</p><p class="mt-1 text-[8px] text-ink/40">自动通过率</p></div>
+</div>
+</div>
+<a class="group flex flex-col justify-between rounded-[26px] border border-line bg-cream p-5 transition hover:-translate-y-1 hover:shadow-card sm:p-6" href="destinations.html">
+<div><h2 class="font-display text-[20px] font-semibold">景点与路线维护</h2><p class="mt-1 text-[9px] leading-5 text-ink/40">地区、类别、图册、门票与路线节点，共 128 个景点、46 条路线。</p></div>
+<div class="mt-4 flex items-center justify-between text-[9px] font-semibold text-pine">去目的地列表<iconify-icon class="text-[16px] transition group-hover:translate-x-1" icon="mdi:arrow-right"></iconify-icon></div>
+</a>
+<a class="group flex flex-col justify-between rounded-[26px] border border-line bg-cream p-5 transition hover:-translate-y-1 hover:shadow-card sm:p-6" href="guides.html">
+<div><h2 class="font-display text-[20px] font-semibold">攻略与轮播位</h2><p class="mt-1 text-[9px] leading-5 text-ink/40">本周轮播 5 张，攻略大厅新增 42 篇，可一键替换首页推荐。</p></div>
+<div class="mt-4 flex items-center justify-between text-[9px] font-semibold text-pine">管理攻略大厅<iconify-icon class="text-[16px] transition group-hover:translate-x-1" icon="mdi:arrow-right"></iconify-icon></div>
+</a>
+</div>
+</main>
+<footer class="bg-ink text-cream">
+<div class="mx-auto grid max-w-[1240px] gap-10 px-6 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+<div><a class="flex items-center gap-3 text-cream" href="home.html"><span class="grid h-10 w-10 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span><span class="font-display text-[22px] font-bold tracking-[0.16em]">山海行</span></a><p class="mt-5 max-w-[260px] text-[11px] leading-6 text-cream/50">把目的地灵感、当地人攻略、特色住宿与门票体验，放进同一趟旅程。</p><div class="mt-6 flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:wechat"></iconify-icon></span><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:instagram"></iconify-icon></span><span class="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-cream/60"><iconify-icon class="text-[16px]" icon="mdi:book-open-variant"></iconify-icon></span><span class="ml-1 text-[10px] text-cream/35">@山海行</span></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">开始旅行</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="destinations.html">目的地灵感</a><a class="hover:text-sun" href="guides.html">攻略与游记</a><a class="hover:text-sun" href="booking.html">住宿门票预订</a><a class="hover:text-sun" href="publish.html">发布旅行记录</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="favorites.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="insights.html">平台流量看板</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行管家</h3><p class="mt-4 text-[11px] leading-6 text-cream/50">每天 08:00 - 20:00<br>400-820-2026</p><p class="mt-4 text-[10px] leading-5 text-cream/30">愿你每一次出发，<br>都抵达心里的那处山海。</p></div>
+</div>
+<div class="border-t border-white/10"><div class="mx-auto flex max-w-[1240px] flex-col gap-2 px-6 py-5 text-[9px] tracking-wide text-cream/30 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 山海行旅行 · Shanhai Travel. 本站为产品原型演示。</p><p class="flex gap-5"><a class="hover:text-cream/60" href="home.html">隐私说明</a><a class="hover:text-cream/60" href="home.html">服务条款</a><span>浙ICP备 2026001288 号</span></p></div></div>
+</footer>
+<script>
+    (function () {
+      'use strict';
+      if (!window.SH) return;
+      var SH = window.SH;
+      // 看板数据接口 /api/insights/overview 本身是公开的（无鉴权），这里是统计页而非后台管理页，
+      // 因此不做登录拦截；原页面里的 admin 角色判断是纯前端演示代码，已移除。
+
+      var REGION_LABEL = { southwest: '西南', east: '华东', south: '华南', northwest: '西北', north: '华北' };
+      var CATEGORY_LABEL = { nature: '自然山水', culture: '人文古城', island: '海岛度假', outdoor: '户外徒步', town: '古镇村落' };
+      var CATEGORY_COLOR = { nature: '#0E5A52', culture: '#E9663F', island: '#F0C264', outdoor: '#6F8F7C', town: '#12312E' };
+      var FALLBACK_COLORS = ['#0E5A52', '#E9663F', '#F0C264', '#6F8F7C', '#12312E'];
+
+      var state = { range: 30, data: null };
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.range-tab'));
+      var chartHost = document.getElementById('trendChart');
+      var axisHost = document.getElementById('trendAxis');
+      var caption = document.getElementById('trendCaption');
+      var donut = document.getElementById('categoryDonut');
+      var donutTotal = document.getElementById('donutTotal');
+      var legendHost = document.getElementById('categoryLegend');
+      var regionHost = document.getElementById('regionRanking');
+      var regionCaption = document.getElementById('regionCaption');
+      var topChips = document.getElementById('topChips');
+      var topList = document.getElementById('topList');
+      var noteText = document.querySelector('#insightNote span');
+      var updatedAt = document.getElementById('updatedAt');
+      var exportBtn = document.getElementById('exportCsv');
+
+      function num(value) {
+        var parsed = Number(value);
+        return isFinite(parsed) ? parsed : 0;
+      }
+
+      function setTabs(range) {
+        tabs.forEach(function (tab) {
+          var active = num(tab.getAttribute('data-range')) === range;
+          tab.classList.toggle('bg-pine', active);
+          tab.classList.toggle('text-cream', active);
+          tab.classList.toggle('font-semibold', active);
+          tab.classList.toggle('font-medium', !active);
+          tab.classList.toggle('text-ink/50', !active);
+        });
+      }
+
+      function renderTotals(totals, range) {
+        var values = {
+          views: num(totals.views).toLocaleString('zh-CN'),
+          orders: num(totals.orders).toLocaleString('zh-CN'),
+          amount: SH.money(num(totals.amount)),
+          users: num(totals.users).toLocaleString('zh-CN')
+        };
+        Array.prototype.forEach.call(document.querySelectorAll('[data-metric]'), function (node) {
+          var key = node.getAttribute('data-metric');
+          node.textContent = Object.prototype.hasOwnProperty.call(values, key) ? values[key] : '—';
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-metric-note]'), function (node) {
+          var key = node.getAttribute('data-metric-note');
+          node.textContent = key === 'users' ? '全部注册账号' : '近 ' + range + ' 天累计';
+        });
+      }
+
+      function renderTrend(series, range) {
+        var maxViews = series.reduce(function (max, day) { return Math.max(max, num(day.views)); }, 0);
+        var maxOrders = series.reduce(function (max, day) { return Math.max(max, num(day.orders)); }, 0);
+        var viewBase = Math.max(1, maxViews);
+        var orderBase = Math.max(1, maxOrders);
+
+        var bars = series.map(function (day) {
+          var views = num(day.views);
+          var orders = num(day.orders);
+          var viewHeight = views > 0 ? Math.max(2, Math.round((views / viewBase) * 100)) : 0;
+          var orderHeight = orders > 0 ? Math.max(2, Math.round((orders / orderBase) * 100)) : 0;
+          var tip = day.date + ' · 访问 ' + views.toLocaleString('zh-CN') + ' · 订单 ' + orders + ' · 金额 ' + SH.money(num(day.amount));
+          return '<div class="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]" title="' + SH.escapeAttr(tip) + '">'
+            + '<span class="w-1/2 max-w-[16px] rounded-t bg-pine/85" style="height:' + viewHeight + '%"></span>'
+            + '<span class="w-1/2 max-w-[16px] rounded-t bg-coral/85" style="height:' + orderHeight + '%"></span>'
+            + '</div>';
+        }).join('');
+
+        chartHost.innerHTML = '<div class="relative h-[220px] w-full">'
+          + '<div class="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-line"></div>'
+          + '<div class="pointer-events-none absolute inset-x-0 top-1/4 border-t border-dashed border-line"></div>'
+          + '<div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line"></div>'
+          + '<div class="pointer-events-none absolute inset-x-0 top-3/4 border-t border-dashed border-line"></div>'
+          + '<div class="relative flex h-full items-end gap-[1px]">' + bars + '</div>'
+          + '</div>';
+
+        var step = Math.max(1, Math.ceil(series.length / 7));
+        axisHost.innerHTML = '<div class="relative h-3 w-full">' + series.map(function (day, index) {
+          if (index % step !== 0 && index !== series.length - 1) { return ''; }
+          var left = Math.min(97.5, Math.max(2.5, ((index + 0.5) / series.length) * 100));
+          return '<span class="absolute top-0 -translate-x-1/2 whitespace-nowrap" style="left:' + left.toFixed(2) + '%">'
+            + SH.esc(String(day.date).slice(5)) + '</span>';
+        }).join('') + '</div>';
+
+        caption.textContent = '近 ' + range + ' 天 · 每日景点访问量与门票订单量'
+          + (maxViews === 0 ? '（访问量暂无埋点数据）' : '（两色柱各自归一化，悬停看实数）');
+      }
+
+      function renderDonut(category) {
+        var items = category.slice().sort(function (a, b) { return num(b.amount) - num(a.amount); });
+        var amountTotal = items.reduce(function (sum, item) { return sum + num(item.amount); }, 0);
+        var orderTotal = items.reduce(function (sum, item) { return sum + num(item.orders); }, 0);
+        var byOrders = amountTotal <= 0;
+        var base = byOrders ? orderTotal : amountTotal;
+
+        var offset = 0;
+        var stops = [];
+        var legend = items.map(function (item, index) {
+          var color = CATEGORY_COLOR[item.category] || FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+          var value = byOrders ? num(item.orders) : num(item.amount);
+          var pct = base > 0 ? (value / base) * 100 : 0;
+          if (pct > 0) {
+            stops.push(color + ' ' + offset.toFixed(2) + '% ' + (offset + pct).toFixed(2) + '%');
+            offset += pct;
+          }
+          return '<p class="flex items-center gap-2"><span class="h-2 w-2 shrink-0 rounded-full" style="background:' + color + '"></span>'
+            + '<span class="min-w-0 flex-1 truncate">' + SH.esc(CATEGORY_LABEL[item.category] || item.category) + '</span>'
+            + '<strong class="shrink-0 font-semibold text-ink">' + (byOrders ? value + ' 单' : SH.money(value)) + ' · ' + Math.round(pct) + '%</strong></p>';
+        }).join('');
+
+        donut.style.background = stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : '#E4DDCF';
+        donutTotal.textContent = byOrders ? orderTotal + ' 单' : SH.money(amountTotal);
+        legendHost.innerHTML = legend || '<p class="text-ink/35">暂无类别数据</p>';
+      }
+
+      function renderRegion(region, range) {
+        var items = region.slice().sort(function (a, b) {
+          return num(b.orders) - num(a.orders) || num(b.amount) - num(a.amount);
+        }).slice(0, 6);
+        var maxOrders = items.reduce(function (max, item) { return Math.max(max, num(item.orders)); }, 0);
+        var base = Math.max(1, maxOrders);
+
+        regionHost.innerHTML = items.map(function (item, index) {
+          var orders = num(item.orders);
+          var width = orders > 0 ? Math.max(6, Math.round((orders / base) * 100)) : 0;
+          var rank = index + 1;
+          var barColor = rank === 1 ? 'bg-pine' : rank === 2 ? 'bg-pine/85' : rank === 3 ? 'bg-pine/70' : 'bg-moss';
+          var label = REGION_LABEL[item.region] || item.region;
+          var tip = label + ' · ' + orders + ' 单 · ' + SH.money(num(item.amount)) + ' · ' + num(item.destinations) + ' 个景点';
+          return '<div class="flex items-center gap-3 text-[9px]" title="' + SH.escapeAttr(tip) + '">'
+            + '<span class="w-4 font-display text-[13px] font-semibold ' + (rank === 1 ? 'text-coral' : 'text-ink/30') + '">' + (rank < 10 ? '0' + rank : rank) + '</span>'
+            + '<span class="w-14 shrink-0 text-ink/60">' + SH.esc(label) + '</span>'
+            + '<div class="h-2 flex-1 overflow-hidden rounded-full bg-sand"><div class="h-full rounded-full ' + barColor + '" style="width:' + width + '%"></div></div>'
+            + '<span class="w-12 text-right font-semibold text-ink">' + orders + ' 单</span>'
+            + '</div>';
+        }).join('') || '<p class="text-[9px] text-ink/35">暂无地区数据</p>';
+
+        regionCaption.textContent = '按已支付门票订单排序 · 近 ' + range + ' 天';
+      }
+
+      function renderTop(list) {
+        var items = (list || []).slice(0, 6);
+        var maxOrders = items.reduce(function (max, item) { return Math.max(max, num(item.orders)); }, 0);
+        var base = Math.max(1, maxOrders);
+
+        topChips.innerHTML = items.map(function (item) {
+          return '<a class="rounded-full bg-sand px-3 py-1.5 text-[9px] font-semibold text-ink/55 transition hover:bg-pine hover:text-cream" href="destination-detail.html?id=' + encodeURIComponent(item.id) + '">'
+            + SH.esc(item.name) + ' · ' + num(item.orders) + '</a>';
+        }).join('') || '<span class="text-[9px] text-ink/35">暂无推荐</span>';
+
+        topList.innerHTML = items.map(function (item) {
+          var orders = num(item.orders);
+          var width = orders > 0 ? Math.max(6, Math.round((orders / base) * 100)) : 0;
+          return '<div><div class="flex justify-between gap-3 text-ink/50"><span class="min-w-0 truncate">' + SH.esc(item.name) + '</span>'
+            + '<strong class="shrink-0 text-ink">' + orders + ' 单 · ' + SH.money(num(item.amount)) + '</strong></div>'
+            + '<div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sand"><div class="h-full rounded-full bg-coral" style="width:' + width + '%"></div></div></div>';
+        }).join('') || '<p class="text-ink/35">暂无订单数据</p>';
+      }
+
+      function renderAll(data) {
+        var range = num(data.range) || state.range;
+        if (noteText) noteText.textContent = data.note || '金额均为模拟交易统计。';
+        if (updatedAt) {
+          var now = new Date();
+          updatedAt.textContent = '数据更新至 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日';
+        }
+        renderTotals(data.totals || {}, range);
+        renderTrend(data.series || [], range);
+        renderDonut(data.category || []);
+        renderRegion(data.region || [], range);
+        renderTop(data.topDestinations || []);
+      }
+
+      function load(range) {
+        state.range = range;
+        setTabs(range);
+        if (caption) caption.textContent = '近 ' + range + ' 天 · 数据加载中…';
+        SH.API.insights(range).then(function (data) {
+          state.data = data;
+          renderAll(data);
+        }).catch(function (error) {
+          if (caption) caption.textContent = '近 ' + range + ' 天 · 数据加载失败';
+          SH.toast(error && error.message ? error.message : '数据加载失败', 'error');
+        });
+      }
+
+      function exportCsv() {
+        var data = state.data;
+        if (!data || !data.series || !data.series.length) {
+          SH.toast('数据还没加载完成，请稍后再试', 'error');
+          return;
+        }
+        var rows = [['日期', '访问量', '订单量', '金额']];
+        data.series.forEach(function (day) {
+          rows.push([day.date, num(day.views), num(day.orders), num(day.amount)]);
+        });
+        var csv = rows.map(function (row) {
+          return row.map(function (cell) {
+            var text = String(cell === null || cell === undefined ? '' : cell);
+            return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+          }).join(',');
+        }).join('\r\n');
+        var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = '山海行数据看板_' + data.range + '天_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        SH.toast('已导出近 ' + data.range + ' 天数据');
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var range = num(tab.getAttribute('data-range')) || 30;
+          if (range === state.range && state.data) return;
+          load(range);
+        });
+      });
+
+      if (exportBtn) exportBtn.addEventListener('click', exportCsv);
+
+      var defaultTab = document.querySelector('.range-tab.bg-pine') || tabs[0];
+      load(num(defaultTab && defaultTab.getAttribute('data-range')) || 30);
+    })();
+  </script>
+
+
+</body></html>
