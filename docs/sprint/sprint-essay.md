@@ -218,6 +218,13 @@ Two documentation commits landed after the release commit and only touch this fo
 publishing guide and the rubric checklist in `docs/sprint/README.md`) and its follow-up, which consolidates the
 sprint write-up into the single essay you are reading and removes the earlier per-block drafts.
 
+One further commit is a **hotfix** rather than release content:
+[`5bf282d`](https://github.com/ZZH666-A11Y/shanhai-travel/commit/5bf282d)
+`fix(web): repair login helper, launcher root and register validation` — the three defects B-07…B-09 that only
+appeared when the launcher and the login form were used by hand instead of by a script (see §6). It touches
+`frontend/js/api.js`, `frontend/login.html`, `scripts/start-local.bat`, `.gitattributes` and the two documents
+whose counts it changes.
+
 ## 6. Verification and test results
 
 Two suites were used and both were re-run after every fix. Everything in the table below is reproducible from
