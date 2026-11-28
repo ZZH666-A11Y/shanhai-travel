@@ -26,7 +26,7 @@ npm --prefix backend start
 
 `init-db.js` 要求目标数据库已创建且没有表，默认建表并导入演示数据、生成近 30 天访问日志。`node scripts/init-db.js --schema` 可为本地空库只建表。两种模式都会拒绝生产配置和非空目标。重新演示时可另建空库，并在 `backend/.env` 中切换库名。
 
-后续可双击 `scripts\start-local.bat`。它会在配置文件缺失时复制模板并暂停，之后按需安装依赖、检查库表健康并启动服务。访问 <http://localhost:3000/>，就绪检查为 `GET /api/health`，返回 HTTP 200 且 `data.db` 为 `up`。本地演示账号为 `linxiaoman / 123456` 和 `admin / admin123`，其余账号见 [README](../README.md)。
+后续可双击 `scripts\start-local.bat`。自动化验收可指定 `--no-browser` 跳过打开浏览器和暂停。它会在配置文件缺失时复制模板并暂停，之后按需安装依赖、检查库表健康并启动服务。访问 <http://localhost:3000/>，就绪检查为 `GET /api/health`，返回 HTTP 200 且 `data.db` 为 `up`。本地演示账号为 `linxiaoman / 123456` 和 `admin / admin123`，其余账号见 [README](../README.md)。
 
 ## 2. 局域网演示
 
@@ -127,14 +127,14 @@ server {
 
 ## 4. 既有库迁移、备份与恢复
 
-上线前，安排维护窗口并先备份数据库和持久上传目录。使用独立维护账号执行迁移，通过该进程的环境变量覆盖 `DB_USER`、`DB_PASSWORD`，沿用目标库、JWT 和 TLS 配置。维护账号应具备读取 `page_views` 和对其执行 `ALTER TABLE` 的相应权限。执行完成后恢复到运行账号并收回临时权限。
+上线前，安排维护窗口并先备份数据库和持久上传目录。使用独立维护账号执行迁移，通过该进程的环境变量覆盖 `DB_USER`、`DB_PASSWORD`，沿用目标库、JWT 和 TLS 配置。维护账号应能检查 `page_views` 和 `orders` 的结构并对这两张表执行 `ALTER TABLE`（含创建索引）。执行完成后恢复到运行账号并收回临时权限。
 
 ```bash
 node scripts/migrate-db.js
 node scripts/check-db.js
 ```
 
-迁移要求旧库已存在 `page_views` 表。它在必要时添加 `page_views.source`，既有记录标记为 `legacy`。脚本通过数据库会话锁避免重复执行，字段已存在时直接结束。迁移完成后使用运行账号再做一次库表检查并启动新版本。
+迁移要求旧库已存在 `page_views` 和 `orders` 表。访问来源缺失时补列，既有记录标记为 `legacy`；订单表补入退款金额、可空的请求标识与摘要，以及用户范围的唯一索引。脚本通过数据库会话锁避免重复执行，字段已存在时直接结束。迁移完成后使用运行账号再做一次库表检查并启动新版本。
 
 ### 4.1 备份
 
@@ -169,4 +169,4 @@ mysql --host=127.0.0.1 --user=shanhai_restore -p --default-character-set=utf8mb4
 | 图片无法访问 | 检查 `UPLOAD_DIR` 的权限和文件快照是否恢复 |
 | 同账号切换域名需要重登 | 浏览器登录状态按站点来源存放 |
 
-既有库运行迁移后同时具备 `page_views.source` 和 `orders.refund_amount`。历史退款金额缺失时保留 NULL。
+既有库运行迁移后同时具备 `page_views.source`、`orders.refund_amount` 以及订单重试使用的 `request_key`、`request_hash` 和用户范围的唯一索引。历史退款金额缺失时保留 NULL。

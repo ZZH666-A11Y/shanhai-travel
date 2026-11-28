@@ -7,6 +7,7 @@
  */
 const express = require('express');
 const db = require('../db');
+const crypto = require('crypto');
 const { requireAuth } = require('../middleware/auth');
 const { ok, wrap, assert } = require('../utils/http');
 
@@ -18,12 +19,14 @@ function makeOrderNo() {
   const d = new Date();
   const pad = (n, w = 2) => String(n).padStart(w, '0');
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-  const rand = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  const rand = crypto.randomBytes(7).toString('hex');
   return `SH${stamp}${rand}`;
 }
 
 const ORDER_SELECT = `
-  SELECT o.*, d.name AS destination_name, d.cover_image AS destination_cover
+  SELECT o.id, o.order_no, o.user_id, o.order_type, o.destination_id, o.title,
+         o.check_in, o.check_out, o.guests, o.amount, o.status, o.contact_name, o.contact_phone,
+         o.remark, o.pay_method, o.refund_amount, o.paid_at, o.created_at, o.updated_at, d.name AS destination_name, d.cover_image AS destination_cover
   FROM orders o LEFT JOIN destinations d ON d.id = o.destination_id`;
 
 /** GET /api/orders?status=  我的订单 */
@@ -117,12 +120,27 @@ router.post('/orders', requireAuth, wrap(async (req, res) => {
   const start = day(checkIn);
   const nights = day(checkOut) - start;
   const today = Math.floor((Date.now() + 8 * 3600000) / 86400000);
-  assert(start >= today && nights > 0 && nights <= 30, 400, '请检查出行日期（最多 30 晚）', 'BAD_DATE');
+
   const selected = req.body.items;
   assert(Array.isArray(selected) && selected.length && selected.length <= 20, 400, '请检查订单明细', 'EMPTY_ITEMS');
-  const orderNo = makeOrderNo();
+  const requestKey = req.body.requestKey ?? null;
+  assert(requestKey === null || (typeof requestKey === 'string' && /^[0-9a-f]{32}$/.test(requestKey)), 400, '订单请求标识无效', 'BAD_REQUEST_KEY');
+  const remark = String(req.body.remark || '').slice(0, 255) || null;
+  const signature = [orderType, destinationId, checkIn, checkOut, guests, roomCount, contactName, contactPhone, remark,
+    selected.map(item => [item?.itemType, item?.itemId])];
+  const requestHash = requestKey && crypto.createHash('sha256').update(JSON.stringify(signature)).digest();
   const orderId = await db.withTransaction(async (conn) => {
-    const [[dest]] = await conn.execute("SELECT name, TRIM(SUBSTRING_INDEX(name, '·', 1)) AS city FROM destinations WHERE id=? AND status='online'", [destinationId]);
+    if (requestKey) {
+      // Serialize keyed checkouts for this account before reading the current order.
+      await conn.execute('SELECT id FROM users WHERE id=? FOR UPDATE', [req.user.id]);
+      const [[previous]] = await conn.execute('SELECT id, request_hash FROM orders WHERE user_id=? AND request_key=?', [req.user.id, requestKey]);
+      if (previous) {
+        assert(previous.request_hash.equals(requestHash), 409, '订单内容已变化，请重新确认', 'ORDER_REQUEST_CONFLICT');
+        return previous.id;
+      }
+    }
+    assert(start >= today && nights > 0 && nights <= 30, 400, '请检查出行日期（最多 30 晚）', 'BAD_DATE');
+    const [[dest]] = await conn.execute("SELECT name, TRIM(SUBSTRING_INDEX(name, '·', 1)) AS city FROM destinations WHERE id=? AND status='online' FOR SHARE", [destinationId]);
     assert(dest, 400, '目的地不可订', 'BAD_DESTINATION');
     const items = await priceSelection(conn, selected, { destinationId, city: dest.city, guests, nights, roomCount, orderType });
     const sum = items.reduce((total, item) => total + Math.round(item.subtotal * 100), 0) / 100;
@@ -131,15 +149,14 @@ router.post('/orders', requireAuth, wrap(async (req, res) => {
     const amount = Number((sum - discount).toFixed(2));
     const title = (dest.name + ' ' + items[0].itemName).slice(0, 160);
     const [head] = await conn.execute(
-      `INSERT INTO orders (order_no, user_id, order_type, destination_id, title, check_in, check_out, guests, amount, status, contact_name, contact_phone, remark)
-       VALUES (?,?,?,?,?,?,?,?,?,'pending',?,?,?)`,
+      `INSERT INTO orders (order_no, user_id, order_type, destination_id, title, check_in, check_out, guests, amount, status, contact_name, contact_phone, remark, request_key, request_hash)
+       VALUES (?,?,?,?,?,?,?,?,?,'pending',?,?,?,?,?)`,
       [
-        orderNo, req.user.id, orderType, destinationId, title,
-        req.body.checkIn || null, req.body.checkOut || null,
-        Math.max(1, Math.min(20, Number(req.body.guests) || 1)), amount,
+        makeOrderNo(), req.user.id, orderType, destinationId, title,
+        checkIn, checkOut, guests, amount,
         String(req.body.contactName || '').slice(0, 60) || null,
         String(req.body.contactPhone || '').slice(0, 20) || null,
-        String(req.body.remark || '').slice(0, 255) || null
+        remark, requestKey, requestHash
       ]
     );
     for (const i of items) {
@@ -153,7 +170,7 @@ router.post('/orders', requireAuth, wrap(async (req, res) => {
 
   const order = await db.queryOne(`${ORDER_SELECT} WHERE o.id = ?`, [orderId]);
   const savedItems = await db.query('SELECT * FROM order_items WHERE order_id = ?', [orderId]);
-  ok(res, { ...order, items: savedItems }, '订单已创建，待支付');
+  ok(res, { ...order, items: savedItems }, order.status === 'pending' ? '待支付' : '订单已处理');
 }));
 
 /** POST /api/orders/:id/pay  模拟支付 */

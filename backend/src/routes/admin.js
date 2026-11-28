@@ -161,9 +161,15 @@ admin.put('/destinations/:id', wrap(async (req, res) => {
 
 admin.delete('/destinations/:id', wrap(async (req, res) => {
   const id = Number(req.params.id);
-  const used = await db.queryOne('SELECT COUNT(*) AS c FROM orders WHERE destination_id = ?', [id]);
-  assert(!used.c, 409, '该目的地已有订单，不能删除；可以改为下线', 'IN_USE');
-  await db.query('DELETE FROM destinations WHERE id = ?', [id]);
+  await db.withTransaction(async conn => {
+    const [[dest]] = await conn.execute('SELECT id FROM destinations WHERE id=? FOR UPDATE', [id]);
+    assert(dest, 404, '目的地不存在', 'NOT_FOUND');
+    const [[order]] = await conn.execute('SELECT id FROM orders WHERE destination_id=? LIMIT 1', [id]);
+    assert(!order, 409, '该目的地已有订单，不能删除；可以改为下线', 'IN_USE');
+    await conn.execute("DELETE FROM favorites WHERE target_type='destination' AND target_id=?", [id]);
+    await conn.execute("DELETE FROM comments WHERE target_type='destination' AND target_id=?", [id]);
+    await conn.execute('DELETE FROM destinations WHERE id=?', [id]);
+  });
   ok(res, null, '目的地已删除');
 }));
 

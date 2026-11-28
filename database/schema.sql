@@ -261,6 +261,8 @@ CREATE TABLE `favorites` (
 -- 13. orders  订单（支付为模拟流程，不产生真实交易）
 -- -------------------------------------------------------------
 CREATE TABLE `orders` (
+  `request_key` CHAR(32) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+  `request_hash` BINARY(32) DEFAULT NULL,
   `refund_amount` DECIMAL(10,2) DEFAULT NULL,
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_no`       VARCHAR(32) NOT NULL,
@@ -281,6 +283,7 @@ CREATE TABLE `orders` (
   `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_order_request` (`user_id`, `request_key`),
   UNIQUE KEY `uk_order_no` (`order_no`),
   KEY `idx_order_user` (`user_id`),
   KEY `idx_order_status` (`status`),

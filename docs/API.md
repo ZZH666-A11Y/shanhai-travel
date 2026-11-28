@@ -87,9 +87,11 @@
 | --- | --- | --- | --- |
 | GET | `/orders?status=` | 需要 | `{total, items[]}`，每单含 `items[]` |
 | GET | `/orders/:id` | 需要 | 单笔详情（仅本人或管理员） |
-| POST | `/orders` | 需要 | `{orderType:'package'\|'hotel'\|'ticket', destinationId, checkIn, checkOut, guests, roomCount?, items:[{itemType,itemId}], contactName, contactPhone, remark}`，服务端按目录、出行人数、晚数、早鸟规则计价，事务写 `orders + order_items`，`order_no` 形如 `SH202611222122285909`，状态 `pending` |
+| POST | `/orders` | 需要 | `{orderType:'package'\|'hotel'\|'ticket', destinationId, checkIn, checkOut, guests, roomCount?, items:[{itemType,itemId}], contactName, contactPhone, remark, requestKey?}`，服务端按目录、出行人数、晚数、早鸟规则计价，事务写 `orders + order_items`，`order_no` 为 `SH` 开头的唯一字符串，首次创建状态为 `pending` |
 | POST | `/orders/:id/pay` | 需要 | `{payMethod:'mock-alipay'\|'mock-wechat'\|'mock-card'\|'mock-balance'}`，**只把 status 改成 `paid` 并写 `paid_at`**，返回 `mock:true` |
 | POST | `/orders/:id/cancel` | 需要 | `pending → cancelled`；`paid → refunded`（模拟退款）。返回并持久保存 `refund_amount`，距入住 ≥3 天为全额，1–2 天为半额，当天及以后为 0。 |
+
+新客户端为一次确认生成 32 个小写十六进制字符的 `requestKey`。同账号以相同内容重试会返回同一笔订单和最新状态，变更内容使用同一个标识会收到 HTTP 409（`ORDER_REQUEST_CONFLICT`）。不同账号可独立使用相同标识。旧客户端仍可省略标识，每次提交都创建一笔订单。页面在同一标签页重试时复用标识；HTTPS 或本机回环环境支持刷新后恢复相同填写内容的提交。更换标签页时可在「我的行程」查看原订单。
 
 订单状态机：
 

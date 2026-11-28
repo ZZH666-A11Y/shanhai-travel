@@ -30,12 +30,12 @@
     return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
   }
   function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function todayKey() { return dateKey(new Date()); }
+  function todayKey() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
   function daysBetween(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
   function daysUntil(key) { return daysBetween(todayKey(), key); }
   function splitDays(start, end) {
     var days = [];
-    if (!start || !end) return days;
+    if (!start || !end || start < todayKey() || daysBetween(start, end) > 30) return days;
     var cur = parseDate(start);
     var last = parseDate(end);
     while (cur < last && days.length < 30) { days.push(dateKey(cur)); cur.setDate(cur.getDate() + 1); }
@@ -156,7 +156,6 @@
     setText('addonNames', state.selectedAddons.length ? state.selectedAddons.map(function (a) { return a.name; }).join('、') : '暂未选择');
     setText('summaryTotal', money(sums.total));
     setText('payButtonAmount', money(sums.total));
-    setText('modalTotal', money(sums.total));
     setText('summaryGuests', state.guests + ' 位成人 · ' + state.roomCount + ' 间房');
     setText('summaryRoom', state.selectedRoom ? state.selectedRoom.name : '标准房型');
     setText('summaryNights', state.nights + ' 晚');
@@ -175,10 +174,13 @@
   function renderAvailability() {
     var board = document.getElementById('stockBoard');
     var days = splitDays(state.checkIn, state.checkOut);
-    state.nights = days.length || 0;
+    state.nights = days.length;
+    renderRooms();
     setText('stockGuests', state.guests + ' 位');
     if (!days.length) {
-      board.innerHTML = '<p class="text-[10px] text-ink/45">退房日期需晚于入住日期，请重新选择。</p>';
+      document.getElementById('nextStepButton').disabled = true;
+      setText('stockStatus', '可选今天起的行程，入住时长为 1 至 30 晚。');
+      board.innerHTML = '<p class="text-[10px] text-ink/45">请选择有效入住与退房日期（1 至 30 晚）。</p>';
       setText('summaryNights', '0 晚');
       renderSummary();
       updateRefundPreview();
@@ -286,10 +288,10 @@
       return;
     }
     var base = Number(state.rooms[0].price);
-    state.selectedRoom = state.rooms[0];
+    state.selectedRoom = state.selectedRoom || state.rooms[0];
     host.innerHTML = state.rooms.map(function (room, index) {
-      var upgrade = Math.max(0, Number(room.price) - base) * (state.nights || 2) * state.roomCount;
-      var active = index === 0;
+      var upgrade = Math.max(0, Number(room.price) - base) * state.nights * state.roomCount;
+      var active = room.id === state.selectedRoom.id;
       return '<label class="room-option flex cursor-pointer items-center gap-4 rounded-[20px] border-' + (active ? '2 border-pine bg-[#FBF8F1]' : ' border-line bg-white') + ' p-3 transition" data-room="' + room.id + '">' +
         '<input ' + (active ? 'checked="" ' : '') + 'class="sr-only" name="room" type="radio" value="' + room.id + '">' +
         '<div class="h-20 w-24 shrink-0 overflow-hidden rounded-[14px] bg-[#B3A58D]"></div>' +
@@ -297,7 +299,7 @@
         (index === 0 ? '<span class="rounded bg-[#E7F0E8] px-1.5 py-0.5 text-[7px] text-pine">推荐</span>' : '') + '</div>' +
         '<p class="mt-1 text-[9px] text-ink/40">可住 ' + (room.capacity || 2) + ' 人 · ' + (room.breakfast ? '含早餐' : '不含早餐') + ' · 剩余 ' + (room.stock || 0) + ' 间</p>' +
         '<p class="mt-1.5 text-[8px] text-ink/35">' + money(room.price) + ' / 晚</p></div>' +
-        '<div class="shrink-0 text-right"><p class="text-[9px] text-ink/35">' + (active ? '已含在套餐' : state.nights + ' 晚升级') + '</p>' +
+        '<div class="shrink-0 text-right"><p class="text-[9px] text-ink/35">' + (index === 0 ? '已含在套餐' : state.nights + ' 晚升级') + '</p>' +
         '<p class="mt-1 text-[11px] font-semibold text-pine">+ ' + money(upgrade) + '</p></div></label>';
     }).join('');
     host.querySelectorAll('[data-room]').forEach(function (label) {
@@ -356,7 +358,33 @@
     return { alipay: 'mock-alipay', wechat: 'mock-wechat', card: 'mock-card' }[value] || 'mock-alipay';
   }
 
+  var attempts = new Map();
+  var submitting = false;
+
+  async function checkoutAttempt(body) {
+    var fingerprint = JSON.stringify([SH.user() && SH.user().id, body]);
+    var cacheName = null;
+    if (crypto.subtle) {
+      var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fingerprint));
+      cacheName = 'sh_checkout_' + hex(new Uint8Array(digest));
+    }
+    var key = attempts.get(fingerprint);
+    try { if (!key && cacheName) key = sessionStorage.getItem(cacheName); } catch (_) {}
+    if (!key) key = hex(crypto.getRandomValues(new Uint8Array(16)));
+    attempts.set(fingerprint, key);
+    try { if (cacheName) sessionStorage.setItem(cacheName, key); } catch (_) {}
+    return { key: key, clear: function () {
+      attempts.delete(fingerprint);
+      try { if (cacheName) sessionStorage.removeItem(cacheName); } catch (_) {}
+    }};
+  }
+
+  function hex(bytes) {
+    return Array.from(bytes, function (value) { return value.toString(16).padStart(2, '0'); }).join('');
+  }
+
   window.confirmPayment = async function () {
+    if (submitting) return;
     if (!SH.isLogged()) { SH.requireLogin('booking.html' + location.search); return; }
     if (!form.checkValidity()) { form.reportValidity(); return; }
     if (!state.pkg) { SH.toast('行程数据尚未载入，请刷新页面', 'error'); return; }
@@ -367,6 +395,7 @@
     }
 
     var button = document.querySelector('#step-3 button[onclick="confirmPayment()"]');
+    submitting = true;
     if (button) { button.disabled = true; button.style.opacity = '.6'; }
 
     var info = travelerInfo();
@@ -376,7 +405,7 @@
     state.selectedAddons.forEach(function (a) { items.push({ itemType: 'addon', itemId: a.id }); });
 
     try {
-      var order = await SH.API.createOrder({
+      var payload = {
         orderType: 'package',
         destinationId: state.destination ? state.destination.id : null,
         title: (state.destination ? state.destination.name + ' ' : '') + state.pkg.title,
@@ -388,8 +417,15 @@
         contactName: info.name,
         contactPhone: info.phone,
         remark: null
-      });
-      var paid = await SH.API.payOrder(order.id, paymentMethod());
+      };
+      var attempt = await checkoutAttempt(payload);
+      payload.requestKey = attempt.key;
+      var order = await SH.API.createOrder(payload);
+      if (order.status !== 'paid' && order.status !== 'pending') {
+        attempt.clear();
+        throw new Error('原订单已关闭，请重新确认行程。');
+      }
+      var paid = order.status === 'paid' ? order : await SH.API.payOrder(order.id, paymentMethod());
 
       days.forEach(function (day) { takeStock(day); });
 
@@ -399,15 +435,17 @@
       setText('successCheckin', state.checkIn.replace(/-/g, '.') + ' - ' + state.checkOut.slice(5).replace('-', '.'));
       setText('successGuests', state.guests + ' 位成人 · ' + state.nights + ' 晚');
       setText('successStock', '该日剩余 ' + getStock(state.checkIn) + ' 间（虚拟库存已扣减）');
-      setText('orderRefundText', '距出发 ' + Math.max(refundDays, 0) + ' 天，可退 ' + Math.round(rule.rate * 100) + '%，退款 ' + money((Math.round(state.total * rule.rate * 100) / 100)));
-      setText('modalTotal', money(paid.amount || state.total));
+      setText('orderRefundText', '距出发 ' + Math.max(refundDays, 0) + ' 天，可退 ' + Math.round(rule.rate * 100) + '%，退款 ' + money(Math.round(Number(paid.amount) * rule.rate * 100) / 100));
+      setText('modalTotal', money(paid.amount));
       var note = document.getElementById('modalPayNote');
       if (note) note.textContent = '模拟支付完成（' + (paid.pay_method || 'mock-alipay') + '），订单状态：已支付 · 未发生任何真实资金往来。';
       renderAvailability();
       openSuccessModal();
+      attempt.clear();
     } catch (err) {
       SH.toast(err.message, 'error');
     } finally {
+      submitting = false;
       if (button) { button.disabled = false; button.style.opacity = ''; }
     }
   };
@@ -415,12 +453,11 @@
   /* ---------------- 初始化 ---------------- */
   function initDates() {
     var checkin = SH.query('checkin');
-    var start = /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') ? checkin : dateInputs[0].value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) {
-      var soon = new Date();
-      soon.setDate(soon.getDate() + 9);
-      start = dateKey(soon);
-    }
+    var tomorrow = parseDate(todayKey());
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    var valid = /^\d{4}-\d{2}-\d{2}$/.test(checkin || '') && dateKey(parseDate(checkin)) === checkin && checkin >= todayKey();
+    var start = valid ? checkin : dateKey(tomorrow);
+    dateInputs[0].min = todayKey();
     var startDate = parseDate(start);
     var endDate = new Date(startDate);
     endDate.setDate(endDate.getDate() + (state.pkg && state.pkg.days > 1 ? state.pkg.days - 1 : 2));
@@ -444,15 +481,16 @@
     });
   });
 
-  document.querySelectorAll('[data-refund-date]').forEach(function (button) {
+  document.querySelectorAll('[data-refund-days]').forEach(function (button) {
     button.addEventListener('click', function () {
-      dateInputs[0].value = button.dataset.refundDate;
-      var end = parseDate(button.dataset.refundDate);
+      var end = parseDate(todayKey());
+      end.setDate(end.getDate() + Number(button.dataset.refundDays));
+      dateInputs[0].value = dateKey(end);
       end.setDate(end.getDate() + 2);
       dateInputs[1].value = dateKey(end);
       state.checkIn = dateInputs[0].value;
       state.checkOut = dateInputs[1].value;
-      document.querySelectorAll('[data-refund-date]').forEach(function (item) {
+      document.querySelectorAll('[data-refund-days]').forEach(function (item) {
         var active = item === button;
         item.classList.toggle('bg-pine', active);
         item.classList.toggle('text-cream', active);

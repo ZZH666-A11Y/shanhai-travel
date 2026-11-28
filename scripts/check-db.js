@@ -38,7 +38,7 @@ const REQUIRED = ['users', 'destinations', 'destination_images', 'tickets', 'exp
       process.exit(1);
     }
     const [[cnt]] = await conn.query('SELECT COUNT(*) AS n FROM destinations');
-    await conn.query('SELECT refund_amount FROM orders LIMIT 0');
+    await conn.query('SELECT refund_amount, request_key, request_hash FROM orders LIMIT 0');
     await conn.query('SELECT source FROM page_views LIMIT 0');
     console.log('[check-db] database ok: ' + have.length + ' tables, ' + cnt.n + ' destinations.');
 
