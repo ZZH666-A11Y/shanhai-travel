@@ -210,7 +210,7 @@ sprint, and the commit links are the GitHub URLs a reviewer can open.
 | 赵子涵 | #18, #19, #25 | `8fa743b` | `destination-detail.html`, `guides.html`, `guide-detail.html`, `favorites.html`, `login.html` | detail bound to the aggregate response (85 KB → 64 KB, dead controls removed); escaped paragraph rendering for guide bodies; favourites with unfavourite; real login with `?next=` whitelist and a register tab |
 | 赵子涵 | #20, #21, #22 | `8fa743b` | `booking.html` + `js/page-booking.js`, `profile.html` + `js/page-profile.js`, `publish.html` + `js/page-publish.js` | three-step wizard with live pricing, order creation and mock pay; five-tab account centre with order actions and password change; publish page with uploads, drafts and edit mode |
 | 赵子涵 | #23, #24, #26, #33 | `8fa743b` | `admin.html`, `insights.html`, all 13 HTML files | five admin tabs with dialogs and CSV export (7 sections, UTF-8 BOM); charts without a chart library; every `sh_role` / `sh_demo_role` reference removed; final spacing, empty-state and copy pass |
-| 张泽新 | #27, #28, #34 | `a03bef9`, `release` | `scripts/smoke-api.ps1`, `docs/sprint/test-report.md` | 37 API + 6 page assertions with a `Name/Status/Msg/Data` table and a `TOTAL/FAIL` line; 18 manual cases with expected/actual, environment sheet, defect log, reproduction commands; clean-machine run |
+| 张泽新 | #27, #28, #34 | `a03bef9`, `release` | `scripts/smoke-api.ps1`, `docs/sprint/test-report.md` | 37 API + 6 page assertions with a `Name/Status/Msg/Data` table and a `TOTAL/FAIL` line; 20 manual cases with expected/actual, environment sheet, defect log, reproduction commands; clean-machine run |
 | 何智铧 | #03 (content half) | `bd00f8e` | `database/seed.sql` (copy) | Chinese copy and proof-reading for 8 guides, 4 posts, 17 comments and 2 notices |
 | 何智铧 | #29, #30, #35 | `a03bef9`, `release` | `docs/screenshots/` (18 captures), `docs/sprint/` | browser sweep with element counting; empty-state, long-content and viewport-matrix probing; the annotated capture set and the packaging of the submission folder |
 
@@ -226,10 +226,14 @@ the commands in [`test-report.md`](test-report.md) §6.
 | Suite | Cases | Pass | Fail | Notes |
 | --- | --- | --- | --- | --- |
 | Automated API (`scripts/smoke-api.ps1`) | 43 | 43 | 0 | 37 API + 6 page assertions; three are expected rejections — wrong password → 401, anonymous favourites → 401, non-admin overview → 403 |
-| Manual acceptance (13 pages) | 18 | 18 | 0 | given/when/then cases, each asserting a count or a value rather than "looks right" |
-| Clean-machine run (day 8) | 43 + 18 | all | 0 | deleted `node_modules`, dropped the schema, followed only the README |
+| Manual acceptance (13 pages) | 20 | 20 | 0 | given/when/then cases, each asserting a count or a value rather than "looks right" |
+| Clean-machine run (day 8) | 43 + 20 | all | 0 | deleted `node_modules`, dropped the schema, followed only the README |
 
-Six defects were found during the sprint; all were closed before the release commit:
+Six defects were found during the sprint and closed before the release commit. A seventh, eighth and ninth
+appeared at the first hand-over trial — when the team actually double-clicked the launcher and typed into the
+login form instead of driving the site from a script. They are listed with the others because they are part of
+the same record, and because they are the most instructive: every one of them sat in the seam between two
+pieces that each worked on their own.
 
 | ID | Symptom | Root cause | Fix |
 | --- | --- | --- | --- |
@@ -239,6 +243,9 @@ Six defects were found during the sprint; all were closed before the release com
 | B-04 | Booking page listed three room types but priced "1 room" | room query filtered on `hotel_rooms.city`, a column that does not exist (city lives on `hotels`) | join `hotel_rooms → hotels`, order by price so the upgrade delta is never negative |
 | B-05 | `admin.html` still authenticated through `localStorage.sh_role` | last page not migrated | `SH.site.guard('admin')` and the legacy keys deleted |
 | B-06 | `PUT /api/admin/users/:id {status:'disabled'}` wrote nothing | backend enumerates `active` / `banned` only | UI offers exactly those values, backend asserts them |
+| B-07 | Login with the correct password always answered "请输入用户名和密码" | `SH.API.login` was defined as `login(username, password)` but the page called it with an object — the object landed in `body.username` and the password vanished, so the server's own emptiness check fired | the client helper accepts both call shapes and normalises to `{username, password}` |
+| B-08 | Double-clicking `start-local.bat` printed "Server stopped." one second later | the script took the project root from `%~dp0`, which is `…\scripts\`, so it looked for `…\scripts\scripts\check-db.js` and then `pushd`-ed into a non-existent `…\scripts\backend` | root resolved with `pushd "%~dp0.."`; the launcher also detects a listening port 3000 and reuses a healthy instance instead of dying; the file is kept CRLF, since an LF-only `.bat` makes `cmd` execute fragments of its own text |
+| B-09 | Clicking "创建账号" on the register tab did nothing at all | the agreement checkbox was `required`, so the browser blocked the submit before any handler ran and the native message was invisible inside the scroll panel | both forms are `novalidate`; the handler validates every field itself and reports through the page toast |
 
 Two findings were investigated and confirmed *not* to be defects: the booking page keeps a client-side "rooms
 left" counter as a deliberate demo affordance, and `/api/insights/overview` is intentionally unauthenticated
@@ -264,7 +271,7 @@ because the dashboard is a public "platform activity" page — a decision record
 | 赵子涵 | Review | Fact-check the two documents against the UI | 0.3 | 0.3 | 1 % |
 | **赵子涵 subtotal** | | | **38.8** | **40.6** | **100 %** |
 | 张泽新 | Plan | Test strategy for a three-tier app, environment checklist | 2.0 | 2.0 | 10 % |
-| 张泽新 | Design | Acceptance-sheet structure (18 given/when/then cases) | 1.0 | 1.0 | 5 % |
+| 张泽新 | Design | Acceptance-sheet structure (20 given/when/then cases) | 1.0 | 1.0 | 5 % |
 | 张泽新 | Code | `smoke-api.ps1`: assertion helper, token handling, 12 → 43 assertions | 4.2 | 4.2 | 20 % |
 | 张泽新 | Test | Execute the suites, triage 6 defects, retest, clean-machine run | 11.2 | 12.0 | 59 % |
 | 张泽新 | Write | Test report (6 sections) and the defect documentation | 1.3 | 1.3 | 6 % |

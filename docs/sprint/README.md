@@ -9,7 +9,7 @@ one burn-up chart, so it can be posted as one article without splitting the stor
 | `sprint-essay.md` | The essay: abstract → sprint design → burn-up → what was built → code check-ins → test results → PSP → difficulties → retrospective → future work → conclusion → references |
 | `burnup.png` | Figure 1, the burn-up chart with all four checkpoints marked (46 / 82 / 108 / 120 SP) |
 | `issues.md` | Issue index (35 issues, 120 SP, owners, the commit that closes each one) — the source every check-in table cites |
-| `test-report.md` | Full test sheet: 43 automated assertions, 18 manual cases, defect log, reproduction commands |
+| `test-report.md` | Full test sheet: 43 automated assertions, 20 manual cases, defect log, reproduction commands |
 
 Screenshots referenced by the essay are in [`../screenshots/`](../screenshots/) (18 captures, all taken on the
 running system with MySQL and the Node server up).
@@ -44,8 +44,8 @@ grade, Course Objective 3). This essay carries every required element in one doc
 - [x] **code check-ins** for members whose work is development, with the content and the link of the record that
       corresponds to the issue — §5 has the five integration commits with GitHub links and a per-member table of
       `issue | commit | files | what the diff does`; the issue-to-commit index is `issues.md`.
-- [x] **concrete results** for members whose work is testing — §6 lists the 43 automated assertions, the 18
-      manual cases, the six defects with root cause and fix, and the clean-machine acceptance run;
+- [x] **concrete results** for members whose work is testing — §6 lists the 43 automated assertions, the 20
+      manual cases, the nine defects with root cause and fix, and the clean-machine acceptance run;
       `test-report.md` holds the full sheet.
 
 ## 3. Where the numbers come from
@@ -56,7 +56,7 @@ grade, Course Objective 3). This essay carries every required element in one doc
 | Burn-up data points | 0 / 18 / 46 / 63 / 82 / 95 / 108 / 115 / 120 SP over the eight days; ideal line 15 SP/day |
 | Commit SHAs and messages | `git log` of this repository, five integration commits |
 | Automated test results | `scripts/smoke-api.ps1` → 43 assertions, `TOTAL=43 FAIL=0` |
-| Manual test results | `test-report.md`, 18 UI cases |
+| Manual test results | `test-report.md`, 20 UI cases |
 | PSP hours | §7 tables; the four blocks add up to 120.0 h actual against 113.8 h estimated (+5.4 %) |
 
 ## 4. Regenerating the burn-up chart

@@ -1,0 +1,18 @@
+* text=auto
+
+# Windows batch files must keep CRLF, otherwise cmd.exe re-parses fragments of them.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Images and fonts are binary.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Keep the SQL dumps and seeds verbatim.
+*.sql text eol=lf

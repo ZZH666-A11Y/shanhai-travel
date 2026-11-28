@@ -59,7 +59,7 @@ Ver 4.0 **保留全部页面结构与视觉体系**（Tailwind + iconify、同�
 scripts\start-local.bat
 ```
 
-脚本会检查 MySQL 服务、补齐 `.env`、装依赖、缺表就建库灌数据，最后启动并打开 <http://localhost:3000/>。
+脚本会检查 MySQL 服务、补齐 `.env`、装依赖、缺表就建库灌数据，最后启动并打开 <http://localhost:3000/>。若 3000 端口已经有本系统在跑，脚本会复用它而不会报错退出；被其它程序占用时会提示用 `netstat -ano | findstr :3000` 找 PID 后结束，或改 `backend\.env` 的 `PORT`。
 
 手动：
 

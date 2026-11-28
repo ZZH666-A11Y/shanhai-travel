@@ -156,8 +156,12 @@
 
   var API = {
     register: function (payload) { return request('/auth/register', { method: 'POST', body: payload, auth: false }); },
+    /* 两种调用方式都支持：login(user, pass) 与 login({username, password}) */
     login: function (username, password) {
-      return request('/auth/login', { method: 'POST', body: { username: username, password: password }, auth: false })
+      var body = (username && typeof username === 'object')
+        ? { username: username.username || username.account || username.email, password: username.password }
+        : { username: username, password: password };
+      return request('/auth/login', { method: 'POST', body: body, auth: false })
         .then(function (data) { session.save(data.token, data.user); return data; });
     },
     me: function () { return request('/auth/me'); },

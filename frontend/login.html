@@ -97,7 +97,7 @@
 <p class="mt-2 text-[10px] leading-5 text-ink/45">登录后继续你的旅程，收藏和订单都在这里。</p>
 </div>
 <div class="mt-4 flex items-start gap-2 rounded-[16px] border border-coral/30 bg-[#F8EAE4] px-4 py-3 text-[9px] leading-5 text-ink/60"><iconify-icon class="mt-0.5 text-[15px] text-coral" icon="mdi:login-variant"></iconify-icon><span id="loginReturnHint">游客无需注册即可浏览全部公开内容，仅在预订、收藏、评分、评论、发布游记时需要登录。</span></div>
-<form action="profile.html" class="mt-6 space-y-4" id="loginForm" method="get">
+<form action="profile.html" class="mt-6 space-y-4" id="loginForm" method="get" novalidate>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">用户名或邮箱</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:account-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="username" id="loginAccount" name="username" placeholder="请输入用户名或邮箱" required="" type="text" value="linxiaoman"></div></label>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">密码</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:lock-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="current-password" id="loginPassword" name="password" placeholder="请输入密码" required="" type="password" value="123456"><button aria-label="显示密码" class="text-ink/30 transition hover:text-pine" data-password-toggle="loginPassword" type="button"><iconify-icon class="text-[17px]" icon="mdi:eye-outline"></iconify-icon></button></div></label>
 <div class="flex items-center justify-between text-[9px]">
@@ -121,12 +121,12 @@
 <h2 class="mt-2 font-display text-[34px] font-semibold">从这里，成为旅人</h2>
 <p class="mt-2 text-[10px] leading-5 text-ink/45">创建账号，收下第一份属于你的旅行灵感。</p>
 </div>
-<form action="profile.html" class="mt-7 space-y-3.5" id="registerForm" method="get">
+<form action="profile.html" class="mt-7 space-y-3.5" id="registerForm" method="get" novalidate>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">昵称</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:account-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" id="registerDisplayName" maxlength="20" name="displayName" placeholder="旅行中的你叫什么" required="" type="text"></div></label>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">用户名</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><span class="text-[10px] font-medium text-ink/40">@</span><span class="h-4 w-px bg-line"></span><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="username" id="registerUsername" maxlength="20" name="username" pattern="[A-Za-z0-9_]{3,20}" placeholder="3-20 位字母、数字或下划线" required="" type="text"></div></label>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">邮箱（选填）</span><div class="flex gap-2"><div class="flex h-12 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:email-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" id="registerEmail" name="email" placeholder="用于找回密码" type="email"></div></div></label>
 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">设置密码</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:lock-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="new-password" id="registerPassword" minlength="6" name="password" placeholder="至少 6 位" required="" type="password"><button aria-label="显示密码" class="text-ink/30 transition hover:text-pine" data-password-toggle="registerPassword" type="button"><iconify-icon class="text-[17px]" icon="mdi:eye-outline"></iconify-icon></button></div></label>
-<label class="flex items-start gap-2 text-[8px] leading-5 text-ink/45"><input class="mt-0.5 h-3 w-3 accent-[#0E5A52]" required="" type="checkbox"><span>我已阅读并同意《用户协议》与《隐私政策》，愿意接收旅行灵感推送。</span></label>
+<label class="flex items-start gap-2 text-[8px] leading-5 text-ink/45"><input class="mt-0.5 h-3 w-3 accent-[#0E5A52]" id="registerAgree" name="agree" type="checkbox"><span>我已阅读并同意《用户协议》与《隐私政策》，愿意接收旅行灵感推送。</span></label>
 <button class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[11px] font-semibold text-white shadow-card transition hover:bg-[#D95530]" type="submit">创建账号 <iconify-icon class="text-[17px]" icon="mdi:arrow-right"></iconify-icon></button>
 </form>
 </div>
@@ -269,8 +269,12 @@
         const displayName = document.getElementById('registerDisplayName').value.trim();
         const email = document.getElementById('registerEmail').value.trim();
         const password = document.getElementById('registerPassword').value;
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { showToast('用户名需为 3-20 位字母、数字或下划线', 'warn'); return; }
-        if (password.length < 6) { showToast('密码至少 6 位', 'warn'); return; }
+        const agree = document.getElementById('registerAgree');
+        if (!displayName) { showToast('请填写昵称', 'warn'); document.getElementById('registerDisplayName').focus(); return; }
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { showToast('用户名需为 3-20 位字母、数字或下划线', 'warn'); document.getElementById('registerUsername').focus(); return; }
+        if (password.length < 6) { showToast('密码至少 6 位', 'warn'); document.getElementById('registerPassword').focus(); return; }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('邮箱格式不正确，可以留空', 'warn'); document.getElementById('registerEmail').focus(); return; }
+        if (agree && !agree.checked) { showToast('请先勾选《用户协议》与《隐私政策》', 'warn'); agree.focus(); return; }
         busy = true;
         const unlock = lockButton(registerForm, '创建中…');
         try {

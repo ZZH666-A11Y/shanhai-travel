@@ -108,7 +108,7 @@ Verdict rule: HTTP status must equal the expected status; `login-bad`, `fav-unau
 
 ---
 
-## 3. Manual UI acceptance — 18 cases
+## 3. Manual UI acceptance — 20 cases
 
 Executed by 何智铧 in Chrome 141; every case was verified on the rendered DOM (element counts, visible text, network calls) and captured to `docs/screenshots/`.
 
@@ -132,6 +132,8 @@ Executed by 何智铧 in Chrome 141; every case was verified on the rendered DOM
 | U16 | publish | upload cover + 3 photos, save draft | post appears under “我的游记” as 草稿 | pass (`09-publish.jpg`) |
 | U17 | admin | create destination, then delete one with orders | create OK; delete blocked with 409 message | pass (`11-admin.jpg`) |
 | U18 | insights | switch 7 / 30 / 90 days | bars, donut and rankings all recompute, no reload | pass (`12-insights.jpg`) |
+| U19 | login | prefilled `linxiaoman` / `123456` → **登录并继续** | redirect to `profile.html`, `sh_token` + `sh_user` stored, header shows 林小满 | pass (regression for B-07; re-run after the hotfix) |
+| U20 | login | register tab: submit with the agreement unticked, then ticked | first attempt shows a toast and stays, second creates the account and redirects | pass (regression for B-09) |
 
 Also verified: 13 pages exposed no `localStorage` demo key at runtime (`sh_role`, `sh_demo_role` gone), and every page rendered without console errors except the expected 401 on first paint of the login page.
 
@@ -147,8 +149,11 @@ Also verified: 13 pages exposed no `localStorage` demo key at runtime (`sh_role`
 | B-04 | Sprint 2 | Booking page showed “1 room” while three room types were listed | room lookup filtered on `hotel_rooms.city`, a column that does not exist (city lives on `hotels`) | join `hotel_rooms → hotels` and filter by `hotels.city`, then sort by price ascending |
 | B-05 | Sprint 3 | `admin.html` still authenticated through `localStorage.sh_role` | admin console was the last page not migrated to `SH.API` | removed the legacy branch, added `SH.site.guard('admin')`, five demo keys cleaned |
 | B-06 | Sprint 3 | `PUT /api/admin/users/:id {status:'disabled'}` silently wrote nothing | backend enumerates `active / banned` only | UI now offers exactly those two values; backend validates with `assert` |
+| B-07 | hand-over trial (after release) | Clicking **登录并继续** with the correct password always answered `请输入用户名和密码` and nothing was stored | `SH.API.login` was written as `login(username, password)` but `login.html` called it as `login({username, password})`; the object became `body.username` and `body.password` was `undefined`, so the server's own emptiness check fired | `API.login` now accepts both call shapes (object payload or two positional arguments) and forwards a normalised `{username, password}` |
+| B-08 | hand-over trial (after release) | Double-clicking `scripts\start-local.bat` printed `Server stopped.` a second later — the server never listened | the script derived the project root from `%~dp0`, which is `…\scripts\`, so `%ROOT%scripts\check-db.js` resolved to `…\scripts\scripts\check-db.js` (`MODULE_NOT_FOUND`) and `pushd "%ROOT%backend"` entered a non-existent folder | root is now `pushd "%~dp0.."` + `%CD%\`; the launcher also detects an occupied port 3000, reuses a healthy running instance instead of failing, and explains `EADDRINUSE` / DB errors when the server does exit. The file is also kept with **CRLF** line endings — an LF-only `.bat` makes `cmd` re-parse fragments of itself (`'cp' is not recognized…`) |
+| B-09 | hand-over trial (after release) | On the register tab, clicking **创建账号** did nothing at all — no request, no message | the agreement checkbox was `required`, so the browser blocked submission before the JS handler ran, and the native bubble is easily missed inside a scrolled panel | both forms are `novalidate`; the handler validates nickname / username pattern / password length / e-mail shape / agreement itself and reports each failure through the page toast |
 
-All six are closed; each has a regression case in the automated suite or the manual sheet (`B-01 → #21`, `B-02 → #3`, `B-03 → #38`, `B-04 → U11`, `B-05 → U17`, `B-06 → #31`).
+All nine are closed; each has a regression case in the automated suite or the manual sheet (`B-01 → #21`, `B-02 → #3`, `B-03 → #38`, `B-04 → U11`, `B-05 → U17`, `B-06 → #31`, `B-07 → U19`, `B-08 → §6 step 2`, `B-09 → U20`).
 
 ---
 

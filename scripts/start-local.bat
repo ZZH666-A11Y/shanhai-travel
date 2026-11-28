@@ -2,22 +2,29 @@
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
 title ShanHai-Travel Ver4.0 - local launcher
-cd /d "%~dp0"
+
+REM %~dp0 is this file's own folder (…\scripts\). The project root is its parent.
+pushd "%~dp0.."
+set "ROOT=%CD%\"
+popd
+cd /d "%ROOT%"
 
 echo ==========================================================
 echo   ShanHai Travel Ver4.0  ^|  local one-click launcher
+echo   root: %ROOT%
 echo ==========================================================
 echo.
 
-set "ROOT=%~dp0"
-set "NODE=E:\NodeJS\node.exe"
-if not exist "%NODE%" (
-  where node >nul 2>nul
-  if errorlevel 1 (
-    echo [ERROR] Node.js not found. Install Node 18+ or edit NODE in this file.
-    pause & exit /b 1
-  )
-  set "NODE=node"
+REM Prefer node from PATH; fall back to the path used on the development machine.
+set "NODE="
+where node >nul 2>nul
+if not errorlevel 1 set "NODE=node"
+if not defined NODE (
+  if exist "E:\NodeJS\node.exe" set "NODE=E:\NodeJS\node.exe"
+)
+if not defined NODE (
+  echo [ERROR] Node.js not found. Install Node 18+ and make sure "node" is on PATH.
+  pause & exit /b 1
 )
 
 REM ---------------------------------------------------------------
@@ -39,7 +46,7 @@ if errorlevel 1 (
 )
 
 REM ---------------------------------------------------------------
-REM 2. backend/.env
+REM 2. backend\.env
 REM ---------------------------------------------------------------
 if not exist "%ROOT%backend\.env" (
   echo [2/4] backend\.env not found, copying from .env.example ...
@@ -70,13 +77,48 @@ if errorlevel 1 (
   "%NODE%" "%ROOT%scripts\init-db.js"
 )
 
+REM --- port 3000 already taken? (a second copy of the server cannot bind) ---
+set "BUSY="
+for /f "tokens=*" %%L in ('netstat -ano ^| findstr /c:":3000" ^| findstr /i "LISTENING"') do set "BUSY=1"
+if defined BUSY (
+  "%NODE%" -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>process.exit(j&&j.ok?0:2)).catch(()=>process.exit(3))"
+  if errorlevel 2 goto :portbusy
+  echo [4/4] ShanHai-Travel is already running on port 3000 - reusing it.
+  echo       Close that server window first if you want a fresh start.
+  start "" http://localhost:3000/
+  echo.
+  echo Press any key to close this window. The running server is not affected.
+  pause >nul
+  exit /b 0
+)
+
 echo.
 echo Starting server ... browser will open http://localhost:3000/
 start "" http://localhost:3000/
 pushd "%ROOT%backend"
 "%NODE%" src\app.js
+set "EXITCODE=%ERRORLEVEL%"
 popd
 
 echo.
-echo Server stopped.
+if not "%EXITCODE%"=="0" (
+  echo [WARN] The server exited with code %EXITCODE%.
+  echo        If the message above says EADDRINUSE, another program already uses port 3000:
+  echo          netstat -ano ^| findstr :3000
+  echo          taskkill /PID ^<pid^> /F
+  echo        If it says ER_ACCESS_DENIED_ERROR / ECONNREFUSED, check MySQL80 and backend\.env.
+) else (
+  echo Server stopped.
+)
 pause
+exit /b 0
+
+:portbusy
+echo.
+echo [ERROR] Port 3000 is used by another program, and it is not ShanHai-Travel.
+echo         Find and stop it, or run the server on a different port:
+echo           netstat -ano ^| findstr :3000
+echo           taskkill /PID ^<pid^> /F
+echo         (or set PORT in backend\.env and open that port in the browser)
+pause
+exit /b 1
