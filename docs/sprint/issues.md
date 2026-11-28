@@ -42,7 +42,7 @@
 | #32 | `README.md` + `使用报告.md` (feature map, follow-up backlog, database hand-over) | docs | 刘睿智 | 4 | 4 | release commit |
 | #33 | Final visual pass: spacing, empty states, copy-writing | frontend | 赵子涵 | 3 | 4 | `8fa743b` |
 | #34 | Clean-machine acceptance: clone → init → run, verify all 13 pages | test | 张泽新 | 3 | 4 | release commit |
-| #35 | Deliverable packaging: 18 screenshots, sprint essays, submission folder layout | docs | 何智铧 | 2 | 4 | release commit |
+| #35 | Deliverable packaging: 18 screenshots, sprint essay, submission folder layout | docs | 何智铧 | 2 | 4 | release commit |
 
 **Scope: 35 issues / 120 story points.** Sprint totals per checkpoint: 46 → 82 → 108 → 120 SP.
 
@@ -51,9 +51,9 @@
 A *code check-in* in this repository means one of:
 
 1. a **commit** on `main` (GitHub URL `https://github.com/ZZH666-A11Y/shanhai-travel/commit/<sha>`), or
-2. a **file-level diff** inside that commit for the issue's own files (listed in each essay's check-in table).
+2. a **file-level diff** inside that commit for the issue's own files (listed in the check-in table of `sprint-essay.md`).
 
-Because the team worked on one branch with five integration commits, each issue maps to a *commit + file set* rather than a commit of its own; the essays show, per member and per issue, the exact files that the member contributed in that commit.
+Because the team worked on one branch with five integration commits, each issue maps to a *commit + file set* rather than a commit of its own; the essay shows, per member and per issue, the exact files that the member contributed in that commit.
 
 ## Commit log (integration commits)
 
@@ -63,4 +63,4 @@ Because the team worked on one branch with five integration commits, each issue 
 | `3eb4043` | 2026-11-22 22:20 | `feat(api): build Express + MySQL backend with 40+ REST endpoints` | #08 #09 #10 #11 #12 #13 #14 #15 |
 | `8fa743b` | 2026-11-24 22:35 | `feat(web): wire all 13 pages to the real API and drop localStorage demo state` | #06 #07 #16–#26 #33 |
 | `a03bef9` | 2026-11-26 23:10 | `docs(ops): add API reference, deployment guide and running screenshots` | #27 #28 #29 #30 #31 |
-| release commit (head of `main`) | 2026-11-28 19:30 | `docs(release): finalize README, user report and sprint essays` | #32 #34 #35 |
+| release commit `cc54319` | 2026-11-28 19:30 | `docs(release): finalize README, user report and sprint essays` | #32 #34 #35 |

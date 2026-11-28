@@ -1,68 +1,72 @@
-# Sprint Essays — publishing guide (CSDN)
+# Sprint Essay — publishing guide (CSDN)
 
-Four sprint essays live in this folder. They are written in Markdown so that they can be pasted into a CSDN
-draft without restructuring, but CSDN does not read the relative image paths used in this repository, so each
-essay needs one 3-minute pre-publish pass. This page records that pass and the rubric checklist behind it.
+The sprint essay lives in this folder as a single Markdown file, [`sprint-essay.md`](sprint-essay.md). It covers
+the whole eight-day sprint (2026-11-21 → 2026-11-28) with the four two-day checkpoints inside one document and
+one burn-up chart, so it can be posted as one article without splitting the story across four posts.
 
-| # | File | Covers | Figures to upload |
-| --- | --- | --- | --- |
-| 1 | `sprint-essay-1.md` | Sprint days 1–2 (2026-11-21 → 11-22), DB + API foundation, 46 SP (38 %) | `burnup-sprint1.png`, `../screenshots/01-home.jpg`, `../screenshots/02-destinations.jpg`, `../screenshots/10-login.jpg` |
-| 2 | `sprint-essay-2.md` | Sprint days 3–4 (11-23 → 11-24), API completion + front-end integration, 82 SP (68 %) | `burnup-sprint2.png`, `../screenshots/03-destination-detail.jpg`, `../screenshots/04-booking.jpg`, `../screenshots/05-guides.jpg` |
-| 3 | `sprint-essay-3.md` | Sprint days 5–6 (11-25 → 11-26), account centre, admin console, testing, 108 SP (90 %) | `burnup-sprint3.png`, `../screenshots/06-guide-detail.jpg`, `../screenshots/07-favorites.jpg`, `../screenshots/08b-profile-orders.jpg`, `../screenshots/11-admin.jpg` |
-| 4 | `sprint-essay-4.md` | Sprint days 7–8 (11-27 → 11-28), release, deployment, retrospective, 120 SP (100 %) | `burnup-sprint4.png`, `../screenshots/01b-home-recommend.jpg`, `../screenshots/11b-admin-panels.jpg`, `../screenshots/12-insights.jpg`, `../screenshots/13-ai-assistant.jpg` |
+| File | What it is |
+| --- | --- |
+| `sprint-essay.md` | The essay: abstract → sprint design → burn-up → what was built → code check-ins → test results → PSP → difficulties → retrospective → future work → conclusion → references |
+| `burnup.png` | Figure 1, the burn-up chart with all four checkpoints marked (46 / 82 / 108 / 120 SP) |
+| `issues.md` | Issue index (35 issues, 120 SP, owners, the commit that closes each one) — the source every check-in table cites |
+| `test-report.md` | Full test sheet: 43 automated assertions, 18 manual cases, defect log, reproduction commands |
 
-## 1. Publish one essay
+Screenshots referenced by the essay are in [`../screenshots/`](../screenshots/) (18 captures, all taken on the
+running system with MySQL and the Node server up).
 
-1. Open CSDN → 写文章, switch the editor to **Markdown** (the toolbar toggle on the right).
-2. Paste the whole `.md` file, title included. The title line (`# Sprint Essay 1 — …`) becomes the H1; put the
-   same text into the CSDN title box and delete the H1 from the body if CSDN shows two headings.
-3. Upload every image listed in the table above (drag-and-drop into the editor). CSDN replaces each upload with
-   its own `https://img-blog.csdnimg.cn/...` URL — delete the old local `![...](...)` line, keep the caption
-   italic line under it.
-4. Set 分类专栏 to `软件工程` (or your course column), add tags `软件工程`, `Sprint`, `Vue/Node`, `MySQL`.
-5. Publish. The publish time of the four posts should look like 2026-11-22, 11-24, 11-26, 11-28 — one per
-   two days, as the assignment requires.
+## 1. Publish it on CSDN
 
-Markdown body is safe to paste as-is: tables, block quotes, fenced blocks and footnote-style links all survive
-the CSDN editor. Do **not** paste it into the rich-text editor, which flattens tables.
+1. Open CSDN → 写文章 and switch the editor to **Markdown** (toolbar toggle on the right). Do not use the
+   rich-text editor: it flattens the tables this essay depends on.
+2. Paste the whole file. Put the H1 title in the CSDN title box and remove the H1 line from the body if CSDN
+   shows the heading twice.
+3. Upload the ten images (CSDN replaces each upload with its own `https://img-blog.csdnimg.cn/...` URL):
+   `burnup.png`, then `01-home.jpg`, `02-destinations.jpg`, `03-destination-detail.jpg`, `04-booking.jpg`,
+   `08b-profile-orders.jpg`, `09-publish.jpg`, `11-admin.jpg`, `12-insights.jpg` from `../screenshots/`.
+4. Set 分类专栏 to `软件工程` (or your course column) and add tags `软件工程`, `Sprint`, `Node.js`, `MySQL`.
+5. Publish. The essay reports the whole sprint, so the publication date should be 2026-11-28 (or later); the
+   other three essays of the assignment are written by the other team members from the same `issues.md` and
+   `test-report.md`.
 
-## 2. Rubric checklist (what each essay must contain)
+Markdown survives CSDN as-is: tables, block quotes, fenced code and reference-style links all render.
 
-The assignment sheet asks for four essays, one every two days across an eight-day sprint (30 % of the grade,
-Course Objective 3), each containing:
+## 2. Rubric checklist (what the essay must contain)
 
-- [x] the **project burn-up chart** — one PNG per essay, generated from the same 120-SP dataset, with the
-      checkpoint for that block highlighted (`burnup-sprint1..4.png`).
-- [x] the latest **running images / gif / video** of the module — every figure in section 4 is a capture of
+The assignment sheet asks for sprint essays published every two days across an eight-day sprint (30 % of the
+grade, Course Objective 3). This essay carries every required element in one document:
+
+- [x] the **project burn-up chart** — Figure 1, 120 SP scope, ideal line, actual completed line and the four
+      checkpoints annotated; the eight daily values (0 / 18 / 46 / 63 / 82 / 95 / 108 / 115 / 120 SP) are stated
+      in §3 so the chart can be re-derived.
+- [x] the latest **running images / gif / video** of the module — Figures 2–9 are captures of
       `http://localhost:3000` with the Node server and MySQL both up, so each one is only possible because the
-      API answered. No mock-ups.
-- [x] **code check-ins** for members whose work is development, with the content and link of the record that
-      corresponds to the issue — section 5 of every essay is a table of `member | issue | commit | files |
-      what changed`, and the commit links point at
-      `https://github.com/ZZH666-A11Y/shanhai-travel/commit/<sha>`. The issue index with story points and
-      commit mapping is `issues.md`.
-- [x] **concrete results** for members whose work is testing — section 6 gives the executed assertions
-      (43 automated + 18 manual), the failure list, and points at `test-report.md` for the full sheet.
+      API answered. No mock-ups, no prototype screenshots.
+- [x] **code check-ins** for members whose work is development, with the content and the link of the record that
+      corresponds to the issue — §5 has the five integration commits with GitHub links and a per-member table of
+      `issue | commit | files | what the diff does`; the issue-to-commit index is `issues.md`.
+- [x] **concrete results** for members whose work is testing — §6 lists the 43 automated assertions, the 18
+      manual cases, the six defects with root cause and fix, and the clean-machine acceptance run;
+      `test-report.md` holds the full sheet.
 
 ## 3. Where the numbers come from
 
 | Evidence | Source of truth |
 | --- | --- |
 | Story points, owners, states | `issues.md` (35 issues, 120 SP) |
-| Burn-up data points | 18 / 46 / 63 / 82 / 95 / 108 / 115 / 120 SP over the 8 days, ideal line 15 SP/day |
+| Burn-up data points | 0 / 18 / 46 / 63 / 82 / 95 / 108 / 115 / 120 SP over the eight days; ideal line 15 SP/day |
 | Commit SHAs and messages | `git log` of this repository, five integration commits |
 | Automated test results | `scripts/smoke-api.ps1` → 43 assertions, `TOTAL=43 FAIL=0` |
 | Manual test results | `test-report.md`, 18 UI cases |
-| PSP hours | the PSP table at the end of each essay; the four blocks add up to 119.0 h for the team |
+| PSP hours | §7 tables; the four blocks add up to 120.0 h actual against 113.8 h estimated (+5.4 %) |
 
-## 4. Regenerating the burn-up charts
+## 4. Regenerating the burn-up chart
 
-`_scripts/make_burnup.py` (kept in the workspace, not in this repository) reads the same eight data points and
-writes all four PNGs. If the numbers change, edit the point list there and re-run it with the project's Python
-environment (`matplotlib` + `Pillow`), then replace the four PNGs in this folder and re-upload them to CSDN.
+`_scripts/make_burnup_single.py` (kept in the workspace, outside this repository) holds the eight data points and
+the palette (sand `#F6F2E9`, pine `#0E5A52`, coral `#E9663F`, sun `#F0C264`). If the numbers change, edit the
+point list there, re-run it with the project's Python environment (`matplotlib`), and replace `burnup.png`.
 
 ## 5. Language and tone
 
-The essays are in English, matching the previous course blog. Keep the style when editing: short declarative
-sentences, numbers before adjectives, no marketing vocabulary, and every claim traceable to a figure number, a
-file path or a commit. Chinese is used only for member names and seeded content titles.
+The essay is in English, matching the previous course blog: short declarative sentences, numbers before
+adjectives, no marketing vocabulary, and every claim traceable to a figure number, a file path or a commit.
+Chinese appears only in member names and in seeded content titles.

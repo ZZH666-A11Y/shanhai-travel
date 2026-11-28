@@ -118,7 +118,7 @@ ShanHai-Travel-Ver4.0/
    ├─ API.md                  # 接口文档
    ├─ DEPLOY.md               # 本机 / 局域网 / 云服务器部署 + 数据迁移
    ├─ screenshots/            # 18 张运行截图
-   └─ sprint/                 # 4 篇 Sprint Essay（英文，可直接发 CSDN）
+   └─ sprint/                 # Sprint Essay（英文一篇，含 burn-up 图，可直接发 CSDN）
 ```
 
 ---
@@ -181,7 +181,7 @@ hotels ─< hotel_rooms        addons        notices
 - 接口：[`docs/API.md`](docs/API.md)
 - 部署与迁移：[`docs/DEPLOY.md`](docs/DEPLOY.md)
 - 使用报告（功能位置、后续可完善点、数据库交接）：[`使用报告.md`](使用报告.md)
-- Sprint Essay（4 篇，英文）：[`docs/sprint/`](docs/sprint/)
+- Sprint Essay（英文，覆盖完整 8 天 Sprint）：[`docs/sprint/sprint-essay.md`](docs/sprint/sprint-essay.md)
 
 ---
 
