@@ -8,7 +8,7 @@
     rooms: [],
     addons: [],
     guests: 2,
-    rooms1: 1,
+    roomCount: 1,
     selectedRoom: null,
     selectedTickets: [],
     selectedAddons: [],
@@ -115,7 +115,7 @@
   }
 
   function takeStock(day) {
-    var left = Math.max(0, getStock(day) - 1);
+    var left = Math.max(0, getStock(day) - state.roomCount);
     try { localStorage.setItem(stockKey(day), String(left)); } catch (err) { /* 忽略 */ }
     return left;
   }
@@ -134,7 +134,7 @@
     var upgrade = 0;
     if (state.selectedRoom) {
       var base = state.rooms.length ? Number(state.rooms[0].price) : 0;
-      upgrade = Math.max(0, Number(state.selectedRoom.price) - base) * state.nights;
+      upgrade = Math.max(0, Number(state.selectedRoom.price) - base) * state.nights * state.roomCount;
     }
     var addonTotal = state.selectedAddons.reduce(function (sum, a) { return sum + Number(a.price); }, 0);
     var ticketTotal = state.selectedTickets.reduce(function (sum, t) { return sum + Number(t.price) * state.guests; }, 0);
@@ -157,7 +157,7 @@
     setText('summaryTotal', money(sums.total));
     setText('payButtonAmount', money(sums.total));
     setText('modalTotal', money(sums.total));
-    setText('summaryGuests', state.guests + ' 位成人 · ' + state.rooms1 + ' 间房');
+    setText('summaryGuests', state.guests + ' 位成人 · ' + state.roomCount + ' 间房');
     setText('summaryRoom', state.selectedRoom ? state.selectedRoom.name : '标准房型');
     setText('summaryNights', state.nights + ' 晚');
     if (state.checkIn && state.checkOut) {
@@ -189,9 +189,9 @@
     board.innerHTML = days.map(function (day) {
       var left = getStock(day);
       minStock = Math.min(minStock, left);
-      if (left === 0 && !blockedDay) blockedDay = day;
+      if (left < state.roomCount && !blockedDay) blockedDay = day;
       var parts = day.split('-');
-      var soldOut = left === 0;
+      var soldOut = left < state.roomCount;
       return '<div class="flex items-center justify-between rounded-xl border px-3 py-2 ' + (soldOut ? 'border-coral/40 bg-[#F8EAE4]' : 'border-line bg-white') + '">' +
         '<span class="text-[10px] ' + (soldOut ? 'text-coral' : 'text-ink/60') + '">' + Number(parts[1]) + ' 月 ' + Number(parts[2]) + ' 日' + (soldOut ? ' · 已订满' : '') + '</span>' +
         '<span class="text-[9px] font-semibold ' + (soldOut ? 'text-coral' : 'text-pine') + '">该日剩余 ' + left + ' 间</span></div>';
@@ -218,7 +218,7 @@
     if (!box || !state.pkg) return;
     var days = state.checkIn ? daysUntil(state.checkIn) : 0;
     var rule = refundFor(days);
-    var amount = Math.floor(state.total * rule.rate);
+    var amount = (Math.round(state.total * rule.rate * 100) / 100);
     box.innerHTML = '<p class="text-[10px] font-semibold text-ink">按出行日期试算（今天 ' + todayKey() + '）</p>' +
       '<p class="mt-1 text-[9px] leading-5 text-ink/55">距出发 ' + Math.max(days, 0) + ' 天 · ' + rule.label + ' · 可退 ' + Math.round(rule.rate * 100) + '% · 退款 ' + money(amount) + '</p>' +
       '<p class="mt-1 text-[8px] leading-4 text-ink/35">无真实支付、无真实资金流转，金额仅用于页面演示。</p>';
@@ -288,7 +288,7 @@
     var base = Number(state.rooms[0].price);
     state.selectedRoom = state.rooms[0];
     host.innerHTML = state.rooms.map(function (room, index) {
-      var upgrade = Math.max(0, Number(room.price) - base) * (state.nights || 2);
+      var upgrade = Math.max(0, Number(room.price) - base) * (state.nights || 2) * state.roomCount;
       var active = index === 0;
       return '<label class="room-option flex cursor-pointer items-center gap-4 rounded-[20px] border-' + (active ? '2 border-pine bg-[#FBF8F1]' : ' border-line bg-white') + ' p-3 transition" data-room="' + room.id + '">' +
         '<input ' + (active ? 'checked="" ' : '') + 'class="sr-only" name="room" type="radio" value="' + room.id + '">' +
@@ -362,33 +362,18 @@
     if (!state.pkg) { SH.toast('行程数据尚未载入，请刷新页面', 'error'); return; }
     var days = splitDays(state.checkIn, state.checkOut);
     if (!days.length) { goToStep(1); renderAvailability(); SH.toast('退房日期需晚于入住日期', 'warn'); return; }
-    if (days.some(function (day) { return getStock(day) === 0; })) {
+    if (days.some(function (day) { return getStock(day) < state.roomCount; })) {
       goToStep(1); renderAvailability(); SH.toast('所选日期已订满，无法下单', 'warn'); return;
     }
 
     var button = document.querySelector('#step-3 button[onclick="confirmPayment()"]');
     if (button) { button.disabled = true; button.style.opacity = '.6'; }
 
-    var sums = computeTotal();
     var info = travelerInfo();
-    var items = [{
-      itemType: 'package',
-      itemName: state.pkg.title,
-      unitPrice: Number(state.pkg.price),
-      quantity: state.guests
-    }];
-    if (sums.upgrade > 0 && state.selectedRoom) {
-      items.push({ itemType: 'room', itemName: state.selectedRoom.name + ' 升级（' + state.nights + ' 晚）', unitPrice: sums.upgrade, quantity: 1 });
-    }
-    state.selectedTickets.forEach(function (t) {
-      items.push({ itemType: 'ticket', itemName: t.name, unitPrice: Number(t.price), quantity: state.guests });
-    });
-    state.selectedAddons.forEach(function (a) {
-      items.push({ itemType: 'addon', itemName: a.name, unitPrice: Number(a.price), quantity: 1 });
-    });
-    if (state.discount > 0) {
-      items.push({ itemType: 'discount', itemName: '早鸟优惠', unitPrice: -state.discount, quantity: 1 });
-    }
+    var items = [{ itemType: 'package', itemId: state.pkg.id }];
+    if (state.selectedRoom) items.push({ itemType: 'room', itemId: state.selectedRoom.id });
+    state.selectedTickets.forEach(function (t) { items.push({ itemType: 'ticket', itemId: t.id }); });
+    state.selectedAddons.forEach(function (a) { items.push({ itemType: 'addon', itemId: a.id }); });
 
     try {
       var order = await SH.API.createOrder({
@@ -398,10 +383,11 @@
         checkIn: state.checkIn,
         checkOut: state.checkOut,
         guests: state.guests,
+        roomCount: state.roomCount,
         items: items,
         contactName: info.name,
         contactPhone: info.phone,
-        remark: [info.email, info.idNo].filter(Boolean).join(' / ').slice(0, 200) || null
+        remark: null
       });
       var paid = await SH.API.payOrder(order.id, paymentMethod());
 
@@ -413,7 +399,7 @@
       setText('successCheckin', state.checkIn.replace(/-/g, '.') + ' - ' + state.checkOut.slice(5).replace('-', '.'));
       setText('successGuests', state.guests + ' 位成人 · ' + state.nights + ' 晚');
       setText('successStock', '该日剩余 ' + getStock(state.checkIn) + ' 间（虚拟库存已扣减）');
-      setText('orderRefundText', '距出发 ' + Math.max(refundDays, 0) + ' 天，可退 ' + Math.round(rule.rate * 100) + '%，退款 ' + money(Math.floor(state.total * rule.rate)));
+      setText('orderRefundText', '距出发 ' + Math.max(refundDays, 0) + ' 天，可退 ' + Math.round(rule.rate * 100) + '%，退款 ' + money((Math.round(state.total * rule.rate * 100) / 100)));
       setText('modalTotal', money(paid.amount || state.total));
       var note = document.getElementById('modalPayNote');
       if (note) note.textContent = '模拟支付完成（' + (paid.pay_method || 'mock-alipay') + '），订单状态：已支付 · 未发生任何真实资金往来。';
@@ -478,6 +464,11 @@
     });
   });
 
+  document.getElementById('roomCount').addEventListener('change', function (event) {
+    state.roomCount = Number(event.target.value);
+    renderAvailability();
+    renderSummary();
+  });
   if (guestSelect) {
     guestSelect.addEventListener('change', function () {
       state.guests = Number(guestSelect.value) || 1;
@@ -533,7 +524,7 @@
       if (state.pkg) {
         state.destination = (catalog.destinations || []).find(function (d) { return d.id === state.pkg.destination_id; }) || null;
         state.tickets = (catalog.tickets || []).filter(function (t) { return t.destination_id === state.pkg.destination_id; });
-        var hotels = (catalog.hotels || []).filter(function (h) { return state.destination && h.city === state.destination.name; });
+        var hotels = (catalog.hotels || []).filter(function (h) { return state.destination && h.city === state.destination.city; });
         var hotelIds = hotels.map(function (h) { return h.id; });
         state.rooms = (catalog.rooms || []).filter(function (r) { return hotelIds.indexOf(r.hotel_id) >= 0; })
           .sort(function (a, b) { return Number(a.price) - Number(b.price); })

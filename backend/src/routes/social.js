@@ -4,10 +4,19 @@ const db = require('../db');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
 const { ok, wrap, assert } = require('../utils/http');
 
+const sanitizeHtml = require('sanitize-html');
+const cleanContent = (value) => sanitizeHtml(String(value || ''), {
+  allowedTags: ['p','br','div','strong','b','em','i','blockquote','ol','ul','li'],
+  allowedAttributes: {}
+});
 const router = express.Router();
 
 const TARGET_TYPES = new Set(['destination', 'guide', 'post']);
-const TABLE_OF = { destination: 'destinations', guide: 'guides', post: 'posts' };
+const visibleTarget = {
+  destination: "SELECT id FROM destinations WHERE id=? AND status='online'",
+  guide: "SELECT id FROM guides WHERE id=? AND status='published'",
+  post: "SELECT id FROM posts WHERE id=? AND status='published'"
+};
 
 /* ------------------------------------------------------------------ */
 /*  收藏                                                               */
@@ -30,9 +39,9 @@ router.get('/favorites', requireAuth, wrap(async (req, res) => {
             p.title AS post_title, p.cover_image AS post_cover, p.tags AS post_tags,
             u.display_name AS post_author
      FROM favorites f
-     LEFT JOIN destinations d ON f.target_type = 'destination' AND d.id = f.target_id
-     LEFT JOIN guides g ON f.target_type = 'guide' AND g.id = f.target_id
-     LEFT JOIN posts p ON f.target_type = 'post' AND p.id = f.target_id
+     LEFT JOIN destinations d ON f.target_type = 'destination' AND d.id = f.target_id AND d.status='online'
+     LEFT JOIN guides g ON f.target_type = 'guide' AND g.id = f.target_id AND g.status='published'
+     LEFT JOIN posts p ON f.target_type = 'post' AND p.id = f.target_id AND p.status='published'
      LEFT JOIN users u ON u.id = p.user_id
      WHERE f.user_id = ?${typeSql}
      ORDER BY f.created_at DESC`,
@@ -48,7 +57,7 @@ router.post('/favorites', requireAuth, wrap(async (req, res) => {
   assert(TARGET_TYPES.has(targetType), 400, '收藏类型不正确', 'BAD_TYPE');
   assert(targetId > 0, 400, '收藏目标不正确', 'BAD_TARGET');
 
-  const target = await db.queryOne(`SELECT id FROM ${TABLE_OF[targetType]} WHERE id = ?`, [targetId]);
+  const target = await db.queryOne(visibleTarget[targetType], [targetId]);
   assert(target, 404, '要收藏的内容不存在', 'NOT_FOUND');
 
   await db.query(
@@ -81,7 +90,7 @@ router.post('/favorites/toggle', requireAuth, wrap(async (req, res) => {
     await db.query('DELETE FROM favorites WHERE id = ?', [exist.id]);
     return ok(res, { favorited: false }, '已取消收藏');
   }
-  const target = await db.queryOne(`SELECT id FROM ${TABLE_OF[targetType]} WHERE id = ?`, [targetId]);
+  const target = await db.queryOne(visibleTarget[targetType], [targetId]);
   assert(target, 404, '要收藏的内容不存在', 'NOT_FOUND');
   await db.query('INSERT INTO favorites (user_id, target_type, target_id) VALUES (?,?,?)', [
     req.user.id, targetType, targetId
@@ -103,6 +112,7 @@ const POST_SELECT = `
 
 const shapePost = (p) => ({
   ...p,
+  content: cleanContent(p.content),
   images: (() => { try { return JSON.parse(p.images || '[]'); } catch { return []; } })(),
   tagList: p.tags ? String(p.tags).split(',').filter(Boolean) : []
 });
@@ -170,12 +180,12 @@ router.get('/posts/:id', optionalAuth, wrap(async (req, res) => {
 /** POST /api/posts  发布 / 存草稿 */
 router.post('/posts', requireAuth, wrap(async (req, res) => {
   const title = String(req.body.title || '').trim();
-  const content = String(req.body.content || '').trim();
+  const content = cleanContent(req.body.content).trim();
   const status = req.body.status === 'draft' ? 'draft' : 'published';
   assert(title.length >= 2, 400, '标题至少 2 个字', 'BAD_TITLE');
   if (status === 'published') assert(content.length >= 10, 400, '正文至少 10 个字', 'BAD_CONTENT');
 
-  const images = Array.isArray(req.body.images) ? req.body.images.slice(0, 9).map(String) : [];
+  const images = Array.isArray(req.body.images) ? req.body.images.slice(0, 10).map(String) : [];
   const tags = Array.isArray(req.body.tags) ? req.body.tags.slice(0, 6).join(',') : String(req.body.tags || '').slice(0, 200);
   const destinationId = req.body.destinationId ? Number(req.body.destinationId) : null;
 
@@ -197,7 +207,7 @@ router.put('/posts/:id', requireAuth, wrap(async (req, res) => {
   const fields = [];
   const params = [];
   if (req.body.title !== undefined) { fields.push('title = ?'); params.push(String(req.body.title).slice(0, 140)); }
-  if (req.body.content !== undefined) { fields.push('content = ?'); params.push(String(req.body.content)); }
+  if (req.body.content !== undefined) { fields.push('content = ?'); params.push(cleanContent(req.body.content)); }
   if (req.body.destinationId !== undefined) {
     fields.push('destination_id = ?');
     params.push(req.body.destinationId ? Number(req.body.destinationId) : null);
@@ -207,7 +217,7 @@ router.put('/posts/:id', requireAuth, wrap(async (req, res) => {
     params.push(Array.isArray(req.body.tags) ? req.body.tags.join(',') : String(req.body.tags));
   }
   if (req.body.images !== undefined) {
-    const images = Array.isArray(req.body.images) ? req.body.images.slice(0, 9) : [];
+    const images = Array.isArray(req.body.images) ? req.body.images.slice(0, 10) : [];
     fields.push('images = ?');
     params.push(JSON.stringify(images));
     fields.push('cover_image = ?');
@@ -238,7 +248,7 @@ router.post('/posts/:id/comments', requireAuth, wrap(async (req, res) => {
   const id = Number(req.params.id);
   const content = String(req.body.content || '').trim();
   assert(content.length >= 2, 400, '评论内容太短', 'BAD_CONTENT');
-  const post = await db.queryOne('SELECT id FROM posts WHERE id = ?', [id]);
+  const post = await db.queryOne("SELECT id FROM posts WHERE id = ? AND status='published'", [id]);
   assert(post, 404, '这篇记录不存在', 'NOT_FOUND');
   const inserted = await db.query(
     "INSERT INTO comments (user_id, target_type, target_id, content) VALUES (?, 'post', ?, ?)",

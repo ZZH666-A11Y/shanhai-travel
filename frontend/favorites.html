@@ -209,7 +209,7 @@
       }
 
       function hrefOf(item) {
-        var base = item.target_type === 'destination' ? 'destination-detail.html?id=' : 'guide-detail.html?id=';
+        var base = item.target_type === 'destination' ? 'destination-detail.html?id=' : item.target_type === 'post' ? 'guide-detail.html?type=post&id=' : 'guide-detail.html?id=';
         return base + encodeURIComponent(item.target_id);
       }
 

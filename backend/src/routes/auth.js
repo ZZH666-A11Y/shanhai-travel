@@ -24,6 +24,8 @@ router.post('/register', wrap(async (req, res) => {
   assert(password.length >= 6, 400, '密码至少 6 位', 'BAD_PASSWORD');
   assert(password.length <= 40, 400, '密码过长', 'BAD_PASSWORD');
 
+  assert(!email || (email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)), 400, '邮箱格式不正确', 'BAD_EMAIL');
+  assert(displayName.length <= 60, 400, '昵称过长', 'BAD_NAME');
   const exists = await db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
   assert(!exists, 409, '该用户名已被注册', 'USERNAME_TAKEN');
   if (email) {
@@ -85,7 +87,7 @@ router.put('/me', requireAuth, wrap(async (req, res) => {
 router.put('/password', requireAuth, wrap(async (req, res) => {
   const oldPassword = String(req.body.oldPassword || '');
   const newPassword = String(req.body.newPassword || '');
-  assert(newPassword.length >= 6, 400, '新密码至少 6 位', 'BAD_PASSWORD');
+  assert(newPassword.length >= 6 && newPassword.length <= 40, 400, '新密码至少 6 位', 'BAD_PASSWORD');
   const user = await db.queryOne('SELECT * FROM users WHERE id = ?', [req.user.id]);
   const match = await bcrypt.compare(oldPassword, user.password_hash);
   assert(match, 400, '当前密码不正确', 'BAD_OLD_PASSWORD');

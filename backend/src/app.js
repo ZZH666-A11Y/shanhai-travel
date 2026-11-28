@@ -10,7 +10,8 @@ const { ApiError, fail } = require('./utils/http');
 
 const app = express();
 
-app.set('trust proxy', true);
+app.set('trust proxy', 'loopback');
+app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); next(); });
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -24,7 +25,7 @@ app.get('/api/health', async (_req, res) => {
     await db.ping();
     res.json({ ok: true, message: 'ok', data: { db: 'up', time: new Date().toISOString() } });
   } catch (err) {
-    res.status(503).json({ ok: false, message: `数据库连接失败：${err.message}`, code: 'DB_DOWN' });
+    res.status(503).json({ ok: false, message: '数据库暂时不可用', code: 'DB_DOWN' });
   }
 });
 
@@ -49,7 +50,7 @@ function logPageView(req) {
   if (!accept.includes('text/html')) return;
   const raw = decodeURIComponent(req.path);
   const page = raw === '/' ? '/home.html' : (path.extname(raw) ? raw : `${raw}.html`);
-  db.query('INSERT INTO page_views (path, user_id) VALUES (?, ?)', [page.slice(0, 120), req.user ? req.user.id : null])
+  db.query("INSERT INTO page_views (path, user_id, source) VALUES (?, ?, 'request')", [page.slice(0, 120), req.user ? req.user.id : null])
     .catch(() => {});
 }
 
@@ -58,16 +59,17 @@ app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
 
-  const file = path.join(config.frontendDir, decodeURIComponent(req.path));
-  if (path.extname(req.path)) return next();
-
-  const candidate = `${file}.html`;
-  if (fs.existsSync(candidate)) {
-    logPageView(req);
-    return res.sendFile(candidate);
+  const match = /^\/([a-z-]+)(?:\.html)?$/.exec(req.path);
+  if (match) {
+    const candidate = path.join(config.frontendDir, match[1] + '.html');
+    if (fs.existsSync(candidate)) {
+      if (req.method === 'GET') logPageView(req);
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.sendFile(candidate);
+    }
   }
   if (req.path === '/' || req.path === '') {
-    logPageView(req);
+    if (req.method === 'GET') logPageView(req);
     return res.sendFile(path.join(config.frontendDir, 'home.html'));
   }
   next();
@@ -101,7 +103,7 @@ app.use((err, _req, res, _next) => {
     return fail(res, 400, msg, err.code);
   }
   if (err && err.code === 'ER_DUP_ENTRY') return fail(res, 409, '数据已存在，请勿重复提交', 'DUPLICATE');
-  console.error('[server error]', err);
+  console.error('[server error]', err.code || err.name);
   return fail(res, 500, '服务器开小差了，请稍后再试', 'INTERNAL_ERROR');
 });
 

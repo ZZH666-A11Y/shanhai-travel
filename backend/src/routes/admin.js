@@ -81,7 +81,12 @@ admin.put('/users/:id', wrap(async (req, res) => {
   }
   assert(fields.length, 400, '没有需要更新的内容', 'EMPTY');
   params.push(id);
-  await db.query(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params);
+  await db.withTransaction(async conn => {
+    const [admins] = await conn.execute("SELECT id FROM users WHERE role='admin' AND status='active' ORDER BY id FOR UPDATE");
+    assert(admins.some(user => user.id === req.user.id), 403, '需要有效管理员权限', 'FORBIDDEN');
+    const [result] = await conn.execute(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params);
+    assert(result.affectedRows, 404, '用户不存在', 'NOT_FOUND');
+  });
   ok(res, null, '用户已更新');
 }));
 
@@ -264,35 +269,35 @@ insights.get('/overview', wrap(async (req, res) => {
 
   const [daily, category, region, totals, topDestinations] = await Promise.all([
     db.query(
-      `SELECT DATE(created_at) AS d, COUNT(*) AS views FROM page_views
+      `SELECT DATE(created_at) AS d, COUNT(*) AS views, SUM(source='demo') AS demo, SUM(source='legacy') AS legacy FROM page_views
        WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY DATE(created_at)`,
-      [range]
+      [range - 1]
     ),
     db.query(
       `SELECT d.category, COUNT(DISTINCT d.id) AS destinations,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END), 0) AS amount,
               COUNT(o.id) AS orders
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid'
-       GROUP BY d.category`
+       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid' AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.category`, [range - 1]
     ),
     db.query(
       `SELECT d.region, COUNT(DISTINCT d.id) AS destinations, COUNT(o.id) AS orders,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END), 0) AS amount
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid'
-       GROUP BY d.region ORDER BY amount DESC`
+       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid' AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.region ORDER BY amount DESC`, [range - 1]
     ),
     db.queryOne(
       `SELECT (SELECT COUNT(*) FROM page_views WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)) AS views,
               (SELECT COUNT(*) FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)) AS orders,
               (SELECT COALESCE(SUM(amount),0) FROM orders WHERE status='paid' AND created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)) AS amount,
               (SELECT COUNT(*) FROM users) AS users`,
-      [range, range, range]
+      [range - 1, range - 1, range - 1]
     ),
     db.query(
       `SELECT d.id, d.name, d.cover_image, d.rating, COUNT(o.id) AS orders,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END),0) AS amount
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id
-       GROUP BY d.id ORDER BY orders DESC, amount DESC LIMIT 6`
+       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.id ORDER BY orders DESC, amount DESC LIMIT 6`, [range - 1]
     )
   ]);
 
@@ -300,7 +305,7 @@ insights.get('/overview', wrap(async (req, res) => {
   const orderDaily = await db.query(
     `SELECT DATE(created_at) AS d, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN status='paid' THEN amount END),0) AS amount
      FROM orders WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY DATE(created_at)`,
-    [range]
+    [range - 1]
   );
   const viewMap = new Map(daily.map((r) => [String(r.d).slice(0, 10), Number(r.views)]));
   const orderMap = new Map(orderDaily.map((r) => [String(r.d).slice(0, 10), r]));
@@ -330,7 +335,7 @@ insights.get('/overview', wrap(async (req, res) => {
       users: Number(totals.users)
     },
     topDestinations: topDestinations.map((d) => ({ ...d, amount: Number(d.amount), orders: Number(d.orders) })),
-    note: '所有金额均为模拟支付统计，不涉及真实交易'
+    note: `本区间含 ${daily.reduce((n, d) => n + Number(d.demo), 0)} 条演示访问及 ${daily.reduce((n, d) => n + Number(d.legacy), 0)} 条来源未标记的历史访问，所有交易为模拟支付。`
   });
 }));
 

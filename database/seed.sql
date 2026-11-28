@@ -10,7 +10,6 @@
 --    hezhihua   / 123456     何智铧（测试）
 --  All money is for the simulated payment flow only.
 -- =============================================================
-USE `shanhai_travel`;
 SET NAMES utf8mb4;
 
 -- ------------------------- users -------------------------

@@ -3,9 +3,9 @@
  * 初始化数据库脚本
  *
  *   node scripts/init-db.js            # 建表 + 导入演示数据
- *   node scripts/init-db.js --schema   # 只建表（会清空原有数据！）
+ *   node scripts/init-db.js --schema   # 只建表（仅限空库）
  *
- * 连接信息依次取自：命令行参数 > backend/.env > config.js 默认值
+ * 连接信息依次取自：进程环境 > backend/.env
  */
 const fs = require('fs');
 const path = require('path');
@@ -20,50 +20,31 @@ function loadMysql() {
   }
 }
 
-function loadEnv() {
-  const envPath = path.join(ROOT, 'backend', '.env');
-  const env = {};
-  if (fs.existsSync(envPath)) {
-    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-      const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
-      if (m) env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
-    }
-  }
-  return env;
-}
-
 async function main() {
-  const mysql = loadMysql();
-  const env = loadEnv();
+  const { db } = require('../backend/src/config');
+  if (process.env.NODE_ENV === 'production') throw new Error('演示初始化禁止用于生产环境');
   const onlySchema = process.argv.includes('--schema');
+  const conn = await loadMysql().createConnection({ ...db, multipleStatements: true });
+  try {
+    const [tables] = await conn.query('SHOW TABLES');
+    if (tables.length) throw new Error('目标库非空，初始化已停止。请选择独立空库');
+    const schemaFile = path.join(ROOT, 'database', 'schema.sql');
+    const seedFile = path.join(ROOT, 'database', 'seed.sql');
 
-  const conf = {
-    host: env.DB_HOST || '127.0.0.1',
-    port: Number(env.DB_PORT || 3306),
-    user: env.DB_USER || 'shanhai',
-    password: env.DB_PASSWORD || 'Shanhai666',
-    multipleStatements: true,
-    charset: 'utf8mb4'
-  };
+    console.log('[init-db] 执行 schema.sql ...');
+    await conn.query(fs.readFileSync(schemaFile, 'utf8'));
+    console.log('[init-db] schema 完成');
 
-  console.log(`[init-db] 连接 ${conf.user}@${conf.host}:${conf.port} ...`);
-  const conn = await mysql.createConnection(conf);
+    if (!onlySchema) {
+      console.log('[init-db] 执行 seed.sql ...');
+      await conn.query(fs.readFileSync(seedFile, 'utf8'));
+      console.log('[init-db] 演示数据导入完成');
+      await fillPageViews(conn);
+    }
 
-  const schemaFile = path.join(ROOT, 'database', 'schema.sql');
-  const seedFile = path.join(ROOT, 'database', 'seed.sql');
-
-  console.log('[init-db] 执行 schema.sql ...');
-  await conn.query(fs.readFileSync(schemaFile, 'utf8'));
-  console.log('[init-db] schema 完成');
-
-  if (!onlySchema) {
-    console.log('[init-db] 执行 seed.sql ...');
-    await conn.query(fs.readFileSync(seedFile, 'utf8'));
-    console.log('[init-db] 演示数据导入完成');
-    await fillPageViews(conn);
+  } finally {
+    await conn.end();
   }
-
-  await conn.end();
   console.log('[init-db] 全部完成 ✅');
 }
 
@@ -84,12 +65,11 @@ async function fillPageViews(conn) {
       rows.push([pages[Math.floor(Math.random() * pages.length)], stamp]);
     }
   }
-  await conn.query('DELETE FROM page_views');
   const chunk = 500;
   for (let i = 0; i < rows.length; i += chunk) {
     const part = rows.slice(i, i + chunk);
     await conn.query(
-      `INSERT INTO page_views (path, created_at) VALUES ${part.map(() => '(?,?)').join(',')}`,
+      `INSERT INTO page_views (path, created_at, source) VALUES ${part.map(() => "(?,?,'demo')").join(',')}`,
       part.flat()
     );
   }

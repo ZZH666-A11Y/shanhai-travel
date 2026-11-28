@@ -54,30 +54,27 @@ Ver 4.0 **保留全部页面结构与视觉体系**（Tailwind + iconify、同�
 
 ## 二、快速开始
 
-```bat
-:: Windows：双击即可
-scripts\start-local.bat
+启动 MySQL 8 后，先创建单独的空演示库与数据库账号。复制一次 `backend/.env.example` 为 `backend/.env`，填入 `DB_USER`、`DB_PASSWORD` 和 `DB_NAME`。用以下命令生成随机值并填入 `JWT_SECRET`。已有配置时直接编辑原文件。
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm --prefix backend ci
+node scripts/init-db.js
+node scripts/check-db.js
+npm --prefix backend start
 ```
 
-脚本会检查 MySQL 服务、补齐 `.env`、装依赖、缺表就建库灌数据，最后启动并打开 <http://localhost:3000/>。若 3000 端口已经有本系统在跑，脚本会复用它而不会报错退出；被其它程序占用时会提示用 `netstat -ano | findstr :3000` 找 PID 后结束，或改 `backend\.env` 的 `PORT`。
+在项目根目录执行。初始化脚本只接受已创建的空库，默认导入本地演示数据并生成访问日志。已有本项目数据库按[部署指南](docs/DEPLOY.md)备份并运行 `node scripts/migrate-db.js`。配置成功后也可双击 `scripts\start-local.bat`，脚本会检查依赖和库表并打开浏览器。默认入口为 <http://localhost:3000/>，就绪检查为 `/api/health`，响应的 `data.db` 应为 `up`。
 
-手动：
-
-```bash
-cd backend
-npm install
-cp .env.example .env      # 按需改数据库口令
-node ../scripts/init-db.js   # 首次：建表 + 初始数据 + 30 天访问日志
-node src/app.js              # http://localhost:3000/
-```
-
-演示账号：
+以下账号只用于本地演示库。
 
 | 账号 | 密码 | 角色 |
 | --- | --- | --- |
 | `linxiaoman` | `123456` | 普通用户（有订单、收藏、游记） |
 | `admin` | `admin123` | 管理员 |
 | `liuruizhi` / `zhangzexin` / `zhaozihan` / `hezhihua` / `alan` / `yezi` | `123456` | 普通用户 |
+
+云生产新库由部署管理员导入 `database/schema.sql`，应用使用独立的运行数据库账号和持久上传目录。演示种子及上述账号仅供本地使用。TLS、权限、版本迁移与备份恢复见[部署指南](docs/DEPLOY.md)。
 
 ---
 
@@ -113,7 +110,9 @@ ShanHai-Travel-Ver4.0/
 ├─ scripts/
 │  ├─ start-local.bat         # 一键启动
 │  ├─ check-db.js             # 库表自检
-│  └─ init-db.js              # 建库 + 灌数据 + 生成访问日志
+│  ├─ init-db.js              # 本地空库建表、演示数据和访问日志
+│  ├─ migrate-db.js           # 既有库补充访问日志来源字段
+│  └─ smoke-api.ps1           # API 回归验证
 └─ docs/
    ├─ API.md                  # 接口文档
    ├─ DEPLOY.md               # 本机 / 局域网 / 云服务器部署 + 数据迁移
@@ -134,7 +133,7 @@ ShanHai-Travel-Ver4.0/
 | 支付 | **纯状态机模拟** | 明确要求"不得产生真实交易"，所以只写 `pending/paid/cancelled/refunded`，不引任何支付 SDK |
 | 图片 | 本地 `multer` 落盘 | 课程验收在单机；上云再换 OSS 也只是改 `upload.js` 一处 |
 
-后端依赖只有 7 个：`express`、`mysql2`、`bcryptjs`、`jsonwebtoken`、`cors`、`dotenv`、`multer`。
+后端使用 `express`、`mysql2`、`bcryptjs`、`jsonwebtoken`、`cors`、`dotenv`、`multer` 和 `sanitize-html`。
 
 ---
 

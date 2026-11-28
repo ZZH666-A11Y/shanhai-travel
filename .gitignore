@@ -19,3 +19,13 @@ Thumbs.db
 .idea/
 .vscode/
 *.tmp
+
+# Local credentials and DB exports
+.env
+.env.*
+!.env.example
+*.sql.gz
+*.dump
+backups/
+
+.playwright-cli/

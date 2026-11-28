@@ -176,7 +176,8 @@
 <div class="flex flex-wrap items-center justify-between gap-4"><div><h3 class="text-[10px] font-semibold">账号安全</h3><p class="mt-1 text-[8px] text-ink/35" id="lastLoginHint">登录状态保存在本机浏览器，有效期 7 天。</p></div><button class="h-9 rounded-full border border-ink/15 px-4 text-[8px] font-semibold text-ink/55 transition hover:border-pine hover:text-pine" id="passwordToggle" type="button">修改密码</button></div>
 <form class="mt-4 hidden gap-3 sm:grid-cols-2" id="passwordForm">
 <label><span class="mb-1.5 block text-[8px] font-medium text-ink/45">当前密码</span><input class="h-10 w-full rounded-xl border border-line bg-white px-3 text-[10px] outline-none transition focus:border-pine" autocomplete="current-password" id="oldPassword" required="" type="password"></label>
-<label><span class="mb-1.5 block text-[8px] font-medium text-ink/45">新密码（至少 6 位）</span><input class="h-10 w-full rounded-xl border border-line bg-white px-3 text-[10px] outline-none transition focus:border-pine" autocomplete="new-password" id="newPassword" minlength="6" required="" type="password"></label>
+<label><span class="mb-1.5 block text-[8px] font-medium text-ink/45">新密码（至少 6 位）</span><input class="h-10 w-full rounded-xl border border-line bg-white px-3 text-[10px] outline-none transition focus:border-pine" autocomplete="new-password" id="newPassword" maxlength="40" minlength="6" required="" type="password"></label>
+<label><span class="mb-1.5 block text-[8px] font-medium text-ink/45">再次输入新密码</span><input class="h-10 w-full rounded-xl border border-line bg-white px-3 text-[10px] outline-none transition focus:border-pine" autocomplete="new-password" id="confirmPassword" maxlength="40" minlength="6" required="" type="password"></label>
 <div class="flex justify-end sm:col-span-2"><button class="h-10 rounded-full bg-pine px-6 text-[9px] font-semibold text-cream transition hover:bg-ink" type="submit">保存新密码</button></div>
 </form>
 </div>

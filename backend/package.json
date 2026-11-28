@@ -9,7 +9,12 @@
     "dev": "node --watch src/app.js",
     "initdb": "node ../scripts/init-db.js"
   },
-  "keywords": ["travel", "express", "mysql", "course-project"],
+  "keywords": [
+    "travel",
+    "express",
+    "mysql",
+    "course-project"
+  ],
   "author": "GOAT_666",
   "license": "MIT",
   "dependencies": {
@@ -18,7 +23,8 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
-    "mysql2": "^3.11.0"
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.0",
+    "sanitize-html": "^2.18.2"
   }
 }

@@ -155,7 +155,7 @@
 </div>
 </div>
 <div class="mt-4 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-<section class="rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+<section class="min-w-0 rounded-[24px] border border-line bg-cream p-5 sm:p-6">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div>
 <h2 class="font-display text-[21px] font-semibold">最近订单</h2>
@@ -165,7 +165,7 @@
 </div>
 <div class="mt-4 overflow-x-auto" data-list="recentOrders"></div>
 </section>
-<section class="rounded-[24px] border border-line bg-cream p-5 sm:p-6">
+<section class="min-w-0 rounded-[24px] border border-line bg-cream p-5 sm:p-6">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div>
 <h2 class="font-display text-[21px] font-semibold">最近注册用户</h2>
@@ -189,35 +189,35 @@
 <div><h2 class="font-display text-[21px] font-semibold">目的地维护</h2><p class="mt-1 text-[9px] text-ink/40">维护封面、价格与上下架状态；已有订单的目的地不能删除，建议改为下线。</p></div>
 <div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="destinations" placeholder="搜索目的地名称" type="search"><button class="flex h-9 items-center gap-1 rounded-full bg-pine px-3 text-[9px] font-semibold text-cream" data-add="destinations" type="button"><iconify-icon icon="mdi:plus"></iconify-icon>新增目的地</button></div>
 </div>
-<div class="mt-4" data-list="destinations"></div>
+<div class="mt-4 overflow-x-auto" data-list="destinations"></div>
 </section>
 <section class="hidden" data-admin-panel="guides">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div><h2 class="font-display text-[21px] font-semibold">攻略维护</h2><p class="mt-1 text-[9px] text-ink/40">官方攻略与用户投稿统一维护；下线后前台不再展示。</p></div>
 <div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="guides" placeholder="搜索攻略标题" type="search"></div>
 </div>
-<div class="mt-4" data-list="guides"></div>
+<div class="mt-4 overflow-x-auto" data-list="guides"></div>
 </section>
 <section class="hidden" data-admin-panel="posts">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div><h2 class="font-display text-[21px] font-semibold">游记维护</h2><p class="mt-1 text-[9px] text-ink/40">用户发布的旅行记录，可设为公开、隐藏或直接删除。</p></div>
 <div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="posts" placeholder="搜索游记标题" type="search"></div>
 </div>
-<div class="mt-4" data-list="posts"></div>
+<div class="mt-4 overflow-x-auto" data-list="posts"></div>
 </section>
 <section class="hidden" data-admin-panel="users">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div><h2 class="font-display text-[21px] font-semibold">用户管理</h2><p class="mt-1 text-[9px] text-ink/40">搜索用户名 / 昵称 / 邮箱，调整角色与账号状态；不能修改自己的账号。</p></div>
 <div class="flex items-center gap-2"><input class="h-9 w-52 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-user-search="" placeholder="搜索用户名 / 昵称 / 邮箱" type="search"><button class="flex h-9 items-center gap-1 rounded-full border border-line bg-cream px-3 text-[9px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" data-user-reload="" type="button"><iconify-icon icon="mdi:refresh"></iconify-icon>刷新</button></div>
 </div>
-<div class="mt-4" data-list="users"></div>
+<div class="mt-4 overflow-x-auto" data-list="users"></div>
 </section>
 <section class="hidden" data-admin-panel="notices">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div><h2 class="font-display text-[21px] font-semibold">公告管理</h2><p class="mt-1 text-[9px] text-ink/40">前台公告栏内容；重要提醒会以警示色展示。</p></div>
 <button class="flex h-9 items-center gap-1 rounded-full bg-pine px-3 text-[9px] font-semibold text-cream" data-add="notices" type="button"><iconify-icon icon="mdi:plus"></iconify-icon>新增公告</button>
 </div>
-<div class="mt-4" data-list="notices"></div>
+<div class="mt-4 overflow-x-auto" data-list="notices"></div>
 </section>
 </div>
 <div class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" id="adminModal">

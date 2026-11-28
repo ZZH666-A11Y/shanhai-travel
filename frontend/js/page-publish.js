@@ -271,7 +271,7 @@
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     var viewLink = document.getElementById('modalViewLink');
-    if (viewLink && postId) viewLink.href = 'guide-detail.html?id=' + postId;
+    if (viewLink && postId) viewLink.href = 'guide-detail.html?type=post&id=' + postId;
   };
 
   window.closePublishModal = function () {

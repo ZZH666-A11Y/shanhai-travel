@@ -60,33 +60,76 @@ router.get('/orders/:id', requireAuth, wrap(async (req, res) => {
   ok(res, { ...order, items });
 }));
 
+async function priceSelection(conn, selected, { destinationId, city, guests, nights, roomCount, orderType }) {
+  const [rooms] = await conn.execute(
+    "SELECT r.id, r.name, r.price FROM hotel_rooms r JOIN hotels h ON h.id=r.hotel_id WHERE h.city=? AND h.status='online' ORDER BY r.price, r.id", [city]
+  );
+  const items = [];
+  const seen = new Set();
+  const allowed = { package: ['package', 'room', 'ticket', 'addon'], hotel: ['room', 'addon'], ticket: ['ticket'] };
+  const records = {
+    package: ["SELECT title AS name, price FROM packages WHERE id=? AND destination_id=? AND status='online'", destinationId],
+    ticket: ["SELECT name, price FROM tickets WHERE id=? AND destination_id=? AND status='online'", destinationId],
+    addon: ["SELECT name, price FROM addons WHERE id=? AND status='online'"]
+  };
+  for (const entry of selected) {
+    assert(entry && allowed[orderType].includes(entry.itemType), 400, '项目类型不正确', 'BAD_ITEM');
+    const { itemType, itemId } = entry;
+    const key = itemType === 'room' || itemType === 'package' ? itemType : itemType + '-' + itemId;
+    assert(Number.isSafeInteger(itemId) && itemId > 0 && !seen.has(key), 400, '项目无效或重复', 'BAD_ITEM');
+    seen.add(key);
+    let row;
+    if (itemType === 'room') {
+      row = rooms.find((room) => room.id === itemId);
+    } else {
+      const [sql, ...scope] = records[itemType];
+      [[row]] = await conn.execute(sql, [itemId, ...scope]);
+    }
+    assert(row, 400, '所选项目不可订', 'BAD_ITEM');
+    let unitPrice = Number(row.price);
+    const quantity = itemType === 'room' ? nights * roomCount : itemType === 'addon' ? 1 : guests;
+    if (itemType === 'room' && orderType === 'package') unitPrice -= Number(rooms[0].price);
+    items.push({ itemType, itemName: row.name, unitPrice, quantity, subtotal: Number((quantity * unitPrice).toFixed(2)) });
+  }
+  const primary = { package: 'package', hotel: 'room', ticket: 'ticket' }[orderType];
+  assert(items.some((item) => item.itemType === primary), 400, '缺少预订主项目', 'BAD_ITEM');
+  return items;
+}
+
 /** POST /api/orders  创建订单（待支付） */
 router.post('/orders', requireAuth, wrap(async (req, res) => {
   const orderType = String(req.body.orderType || '');
   assert(['package', 'hotel', 'ticket'].includes(orderType), 400, '订单类型不正确', 'BAD_TYPE');
 
-  const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
-  assert(rawItems.length, 400, '订单里没有选择任何项目', 'EMPTY_ITEMS');
-
-  const items = rawItems.slice(0, 20).map((i) => {
-    const unitPrice = Math.max(0, Number(i.unitPrice) || 0);
-    const quantity = Math.max(1, Math.min(20, Number(i.quantity) || 1));
-    return {
-      itemType: String(i.itemType || 'package').slice(0, 20),
-      itemName: String(i.itemName || '旅行项目').slice(0, 120),
-      unitPrice,
-      quantity,
-      subtotal: Number((unitPrice * quantity).toFixed(2))
-    };
-  });
-  const amount = Number(items.reduce((sum, i) => sum + i.subtotal, 0).toFixed(2));
-  assert(amount >= 0, 400, '金额不正确', 'BAD_AMOUNT');
-
-  const title = String(req.body.title || items[0].itemName).slice(0, 160);
-  const destinationId = req.body.destinationId ? Number(req.body.destinationId) : null;
+  const { checkIn, checkOut, contactName, contactPhone } = req.body;
+  const destinationId = Number(req.body.destinationId);
+  const guests = Number(req.body.guests);
+  assert(Number.isSafeInteger(guests) && guests >= 1 && guests <= 20, 400, '人数不正确', 'BAD_GUESTS');
+  assert(typeof contactName === 'string' && contactName.trim() && /^1\d{10}$/.test(contactPhone), 400, '请填写联系人与手机号', 'BAD_CONTACT');
+  const day = (value) => {
+    assert(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value), 400, '日期格式不正确', 'BAD_DATE');
+    const stamp = Date.parse(value);
+    assert(Number.isFinite(stamp) && new Date(stamp).toISOString().startsWith(value), 400, '日期无效', 'BAD_DATE');
+    return stamp / 86400000;
+  };
+  const roomCount = req.body.roomCount ?? 1;
+  assert([1, 2].includes(roomCount), 400, '房间数量无效', 'BAD_ROOMS');
+  const start = day(checkIn);
+  const nights = day(checkOut) - start;
+  const today = Math.floor((Date.now() + 8 * 3600000) / 86400000);
+  assert(start >= today && nights > 0 && nights <= 30, 400, '请检查出行日期（最多 30 晚）', 'BAD_DATE');
+  const selected = req.body.items;
+  assert(Array.isArray(selected) && selected.length && selected.length <= 20, 400, '请检查订单明细', 'EMPTY_ITEMS');
   const orderNo = makeOrderNo();
-
   const orderId = await db.withTransaction(async (conn) => {
+    const [[dest]] = await conn.execute("SELECT name, TRIM(SUBSTRING_INDEX(name, '·', 1)) AS city FROM destinations WHERE id=? AND status='online'", [destinationId]);
+    assert(dest, 400, '目的地不可订', 'BAD_DESTINATION');
+    const items = await priceSelection(conn, selected, { destinationId, city: dest.city, guests, nights, roomCount, orderType });
+    const sum = items.reduce((total, item) => total + Math.round(item.subtotal * 100), 0) / 100;
+    const discount = orderType === 'package' && start - today >= 14 ? Math.min(200, sum) : 0;
+    if (discount) items.push({ itemType: 'discount', itemName: '早鸟优惠', unitPrice: -discount, quantity: 1, subtotal: -discount });
+    const amount = Number((sum - discount).toFixed(2));
+    const title = (dest.name + ' ' + items[0].itemName).slice(0, 160);
     const [head] = await conn.execute(
       `INSERT INTO orders (order_no, user_id, order_type, destination_id, title, check_in, check_out, guests, amount, status, contact_name, contact_phone, remark)
        VALUES (?,?,?,?,?,?,?,?,?,'pending',?,?,?)`,
@@ -123,10 +166,11 @@ router.post('/orders/:id/pay', requireAuth, wrap(async (req, res) => {
   assert(order.user_id === req.user.id, 403, '无权操作该订单', 'FORBIDDEN');
   assert(order.status === 'pending', 409, '该订单当前状态不能支付', 'BAD_STATUS');
 
-  await db.query(
-    "UPDATE orders SET status = 'paid', pay_method = ?, paid_at = NOW() WHERE id = ?",
+  const changed = await db.query(
+    "UPDATE orders SET status = 'paid', pay_method = ?, paid_at = NOW() WHERE id = ? AND status = 'pending'",
     [payMethod, order.id]
   );
+  assert(changed.affectedRows === 1, 409, '订单状态已变化，请刷新', 'BAD_STATUS');
   const updated = await db.queryOne(`${ORDER_SELECT} WHERE o.id = ?`, [order.id]);
   ok(res, {
     ...updated,
@@ -143,7 +187,14 @@ router.post('/orders/:id/cancel', requireAuth, wrap(async (req, res) => {
   assert(['pending', 'paid'].includes(order.status), 409, '该订单当前状态不能取消', 'BAD_STATUS');
 
   const next = order.status === 'paid' ? 'refunded' : 'cancelled';
-  await db.query('UPDATE orders SET status = ? WHERE id = ?', [next, order.id]);
+  const changed = await db.query(
+    `UPDATE orders SET status=?, refund_amount=CASE
+       WHEN ?='cancelled' THEN NULL
+       WHEN DATEDIFF(check_in, DATE(UTC_TIMESTAMP() + INTERVAL 8 HOUR)) >= 3 THEN amount
+       WHEN DATEDIFF(check_in, DATE(UTC_TIMESTAMP() + INTERVAL 8 HOUR)) >= 1 THEN ROUND(amount/2, 2)
+       ELSE 0 END WHERE id=? AND status=?`, [next, next, order.id, order.status]
+  );
+  assert(changed.affectedRows === 1, 409, '订单状态已变化，请刷新', 'BAD_STATUS');
   const updated = await db.queryOne(`${ORDER_SELECT} WHERE o.id = ?`, [order.id]);
   ok(res, { ...updated, mock: true }, next === 'refunded' ? '已取消并模拟退款' : '订单已取消');
 }));

@@ -64,7 +64,7 @@ router.get('/destinations', optionalAuth, wrap(async (req, res) => {
 /** GET /api/destinations/:id  详情（相册 / 门票 / 体验 / 套餐 / 评论） */
 router.get('/destinations/:id', optionalAuth, wrap(async (req, res) => {
   const id = Number(req.params.id);
-  const dest = await db.queryOne('SELECT * FROM destinations WHERE id = ?', [id]);
+  const dest = await db.queryOne("SELECT * FROM destinations WHERE id = ? AND status='online'", [id]);
   assert(dest, 404, '目的地不存在', 'NOT_FOUND');
 
   const [images, tickets, experiences, packages, comments, related] = await Promise.all([
@@ -101,25 +101,23 @@ router.get('/destinations/:id', optionalAuth, wrap(async (req, res) => {
 router.post('/destinations/:id/comments', requireAuth, wrap(async (req, res) => {
   const id = Number(req.params.id);
   const content = String(req.body.content || '').trim();
-  const rating = req.body.rating ? Math.min(5, Math.max(1, Number(req.body.rating))) : null;
+  const rating = req.body.rating == null ? null : Number(req.body.rating);
+  assert(rating === null || (Number.isInteger(rating) && rating >= 1 && rating <= 5), 400, '评分须为 1 至 5 的整数', 'BAD_RATING');
   assert(content.length >= 2, 400, '评论内容太短', 'BAD_CONTENT');
-  const dest = await db.queryOne('SELECT id FROM destinations WHERE id = ?', [id]);
-  assert(dest, 404, '目的地不存在', 'NOT_FOUND');
-
-  const inserted = await db.query(
-    "INSERT INTO comments (user_id, target_type, target_id, rating, content) VALUES (?, 'destination', ?, ?, ?)",
-    [req.user.id, id, rating, content.slice(0, 500)]
-  );
-  // 评分汇总回写到目的地，供列表页展示
-  const agg = await db.queryOne(
-    "SELECT AVG(rating) AS avgRating, COUNT(*) AS c FROM comments WHERE target_type = 'destination' AND target_id = ? AND rating IS NOT NULL",
-    [id]
-  );
-  if (agg.c) {
-    await db.query('UPDATE destinations SET rating = ?, review_count = review_count + 1 WHERE id = ?', [
-      Number(agg.avgRating).toFixed(1), id
-    ]);
-  }
+  const inserted = await db.withTransaction(async conn => {
+    const [[dest]] = await conn.execute("SELECT id FROM destinations WHERE id=? AND status='online' FOR UPDATE", [id]);
+    assert(dest, 404, '目的地不存在', 'NOT_FOUND');
+    const [result] = await conn.execute(
+      "INSERT INTO comments (user_id, target_type, target_id, rating, content) VALUES (?, 'destination', ?, ?, ?)",
+      [req.user.id, id, rating, content.slice(0, 500)]
+    );
+    await conn.execute(
+      `UPDATE destinations SET review_count=review_count+1, rating=COALESCE(
+        (SELECT AVG(rating) FROM comments WHERE target_type='destination' AND target_id=? AND status='visible'), rating)
+       WHERE id=?`, [id, id]
+    );
+    return result;
+  });
   const row = await db.queryOne(
     `SELECT c.*, u.display_name, u.avatar FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?`,
     [inserted.insertId]
@@ -163,7 +161,7 @@ router.get('/guides/:id', optionalAuth, wrap(async (req, res) => {
      FROM guides g
      LEFT JOIN users u ON u.id = g.author_id
      LEFT JOIN destinations d ON d.id = g.destination_id
-     WHERE g.id = ?`,
+     WHERE g.id = ? AND g.status='published'`,
     [id]
   );
   assert(guide, 404, '这篇攻略不存在', 'NOT_FOUND');
@@ -173,13 +171,16 @@ router.get('/guides/:id', optionalAuth, wrap(async (req, res) => {
      WHERE c.target_type = 'guide' AND c.target_id = ? AND c.status = 'visible' ORDER BY c.created_at DESC`,
     [id]
   );
-  ok(res, { ...guide, read_count: guide.read_count + 1, comments });
+  const favorited = req.user && await db.queryOne("SELECT id FROM favorites WHERE user_id=? AND target_type='guide' AND target_id=?", [req.user.id, id]);
+  ok(res, { ...guide, favorited: Boolean(favorited), read_count: guide.read_count + 1, comments });
 }));
 
 router.post('/guides/:id/comments', requireAuth, wrap(async (req, res) => {
   const id = Number(req.params.id);
   const content = String(req.body.content || '').trim();
   assert(content.length >= 2, 400, '评论内容太短', 'BAD_CONTENT');
+  const guide = await db.queryOne("SELECT id FROM guides WHERE id=? AND status='published'", [id]);
+  assert(guide, 404, '这篇攻略不存在', 'NOT_FOUND');
   const inserted = await db.query(
     "INSERT INTO comments (user_id, target_type, target_id, content) VALUES (?, 'guide', ?, ?)",
     [req.user.id, id, content.slice(0, 500)]
@@ -199,16 +200,16 @@ router.get('/catalog', wrap(async (_req, res) => {
   const [packages, hotels, rooms, addons, tickets, destinations] = await Promise.all([
     db.query(
       `SELECT p.*, d.name AS destination_name FROM packages p JOIN destinations d ON d.id = p.destination_id
-       WHERE p.status = 'online' ORDER BY p.id`
+       WHERE p.status = 'online' AND d.status='online' ORDER BY p.id`
     ),
     db.query("SELECT * FROM hotels WHERE status = 'online' ORDER BY id"),
     db.query('SELECT * FROM hotel_rooms ORDER BY hotel_id, price'),
     db.query("SELECT * FROM addons WHERE status = 'online' ORDER BY id"),
     db.query(
       `SELECT t.*, d.name AS destination_name FROM tickets t JOIN destinations d ON d.id = t.destination_id
-       WHERE t.status = 'online' ORDER BY t.id`
+       WHERE t.status = 'online' AND d.status='online' ORDER BY t.id`
     ),
-    db.query("SELECT id, name, price_from, cover_image FROM destinations WHERE status = 'online' ORDER BY sort_order")
+    db.query("SELECT id, name, TRIM(SUBSTRING_INDEX(name, '·', 1)) AS city, price_from, cover_image FROM destinations WHERE status = 'online' ORDER BY sort_order")
   ]);
   ok(res, { packages, hotels, rooms, addons, tickets, destinations });
 }));

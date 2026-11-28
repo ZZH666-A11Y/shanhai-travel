@@ -97,12 +97,12 @@
 
   function money(value) {
     var num = Number(value || 0);
-    return '¥' + num.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+    return '¥' + num.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
   }
 
   /** 把数据里的相对图片路径统一成站点根路径 */
   function img(path, fallback) {
-    if (!path) return fallback || '';
+    if (typeof path !== 'string' || !path || /[\x00-\x1f"'<>\\]/.test(path)) return fallback || '';
     if (/^(https?:)?\/\//.test(path) || path.indexOf('/') === 0) return path;
     return '/' + path.replace(/^\.?\//, '');
   }

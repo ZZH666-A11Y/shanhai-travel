@@ -228,7 +228,7 @@
       : '';
     var badge = typeLabel(guide.guide_type) + (guide.days ? ' · ' + SH.esc(guide.days) : '');
     return '<article class="group overflow-hidden rounded-[27px] border border-line bg-cream transition hover:-translate-y-1 hover:shadow-card">'
-      + '<a class="block" href="guide-detail.html?id=' + encodeURIComponent(guide.id) + '">'
+      + '<a class="block" href="guide-detail.html?' + (guide.isPost ? 'type=post&' : '') + 'id=' + encodeURIComponent(guide.id) + '">'
       + '<div class="relative h-[230px] overflow-hidden bg-[#9DAE9B]">' + coverHtml
       + '<span class="absolute left-4 top-4 rounded-full bg-cream/90 px-3 py-1.5 text-[8px] font-semibold backdrop-blur">' + badge + '</span>'
       + '<span class="absolute bottom-4 right-4 flex items-center gap-1 rounded-full bg-ink/35 px-2.5 py-1.5 text-[8px] text-white backdrop-blur"><iconify-icon class="text-coral" icon="mdi:eye-outline"></iconify-icon>' + fmtNumber(guide.read_count) + '</span></div>'
@@ -258,9 +258,15 @@
     var params = {};
     if (state.type && state.type !== 'all') params.type = state.type;
     if (state.q) params.q = state.q;
-    SH.API.guides(params).then(function (res) {
+    var posts = state.type === 'guide' ? Promise.resolve({items: []}) : SH.API.posts({q: state.q || '', pageSize: 30});
+    Promise.all([SH.API.guides(params), posts]).then(function (results) {
       if (current !== seq) return;
-      render(res && res.items ? res.items : []);
+      var published = results[1].items.map(function (post) {
+        return Object.assign({}, post, {isPost: true, guide_type: 'story', read_count: post.views});
+      });
+      render(published.concat(results[0].items).sort(function (a, b) {
+        return String(b.created_at).localeCompare(String(a.created_at));
+      }));
     }, function (err) {
       if (current !== seq) return;
       render([]);

@@ -14,15 +14,9 @@ function loadMysql() {
 }
 
 const mysql = loadMysql();
-const cfg = {
-  host: '127.0.0.1',
-  port: 3306,
-  user: 'shanhai',
-  password: 'Shanhai666',
-  database: 'shanhai_travel'
-};
+const { db: cfg } = require('../backend/src/config');
 
-const REQUIRED = ['users', 'destinations', 'tickets', 'experiences', 'packages', 'hotels',
+const REQUIRED = ['users', 'destinations', 'destination_images', 'tickets', 'experiences', 'packages', 'hotels',
   'hotel_rooms', 'addons', 'guides', 'posts', 'comments', 'favorites', 'orders', 'order_items',
   'page_views', 'notices'];
 
@@ -31,7 +25,7 @@ const REQUIRED = ['users', 'destinations', 'tickets', 'experiences', 'packages',
   try {
     conn = await mysql.createConnection(cfg);
   } catch (err) {
-    console.log('[check-db] cannot connect: ' + err.code + ' ' + err.message);
+    console.log('[check-db] cannot connect: ' + err.code);
     console.log('[check-db] check MySQL80 service and the shanhai account first.');
     process.exit(1);
   }
@@ -44,16 +38,14 @@ const REQUIRED = ['users', 'destinations', 'tickets', 'experiences', 'packages',
       process.exit(1);
     }
     const [[cnt]] = await conn.query('SELECT COUNT(*) AS n FROM destinations');
-    if (!cnt.n) {
-      console.log('[check-db] tables exist but destinations is empty, seed needed.');
-      process.exit(1);
-    }
+    await conn.query('SELECT refund_amount FROM orders LIMIT 0');
+    await conn.query('SELECT source FROM page_views LIMIT 0');
     console.log('[check-db] database ok: ' + have.length + ' tables, ' + cnt.n + ' destinations.');
-    process.exit(0);
+
   } finally {
     await conn.end();
   }
 })().catch((e) => {
-  console.error('[check-db] unexpected: ' + e.message);
+  console.error('[check-db] verify schema and migrations: ' + (e.code || e.name));
   process.exit(1);
 });

@@ -1,5 +1,7 @@
 # ShanHai-Travel Ver 4.0 — Sprint Test Report
 
+> Historical report. Results refer to the 2026-11 sprint, including the reported 43 automated and 20 manual cases. The original smoke runner was absent from the delivery baseline. See [the final audit](final-audit.md) for current evidence and discrepancies.
+
 > Team **GOAT_666** · Sprint window **2026-11-21 → 2026-11-28** · Test owners **张泽新 (832401127)**, **何智铧 (832401111)**
 > System under test: ShanHai-Travel Ver 4.0 — 13 static pages + Express API + MySQL 8.0 (`shanhai_travel`, 17 tables)
 > Last full execution: **2026-11-26 22:40 (Asia/Shanghai)** — `TOTAL=43  FAIL=0`

@@ -216,6 +216,7 @@
   if (!SH || !SH.API) return;
 
   var guideId = SH.query('id') || 1;
+  var isPost = SH.query('type') === 'post';
   var comments = [];
   var liked = false;
   var saved = false;
@@ -397,7 +398,17 @@
       }
     }
 
-    renderBody(guide.content);
+    if (isPost) {
+      // The posts API sanitizes rich text on read, including legacy records.
+      $('guideBody').innerHTML = guide.content || '';
+      (guide.images || []).filter(function (url) { return url !== guide.cover_image; }).forEach(function (url) {
+        var photo = document.createElement('img');
+        photo.src = SH.img(url);
+        photo.alt = '旅途照片';
+        $('guideBody').appendChild(photo);
+      });
+    } else renderBody(guide.content);
+    saved = Boolean(guide.favorited);
     renderTags(guide.tags);
     renderComments(guide.comments || []);
     paintLike();
@@ -426,7 +437,7 @@
       if (!SH.isLogged()) { SH.requireLogin(); return; }
       var button = $('saveButton');
       button.disabled = true;
-      SH.API.toggleFavorite('guide', guideId).then(function (res) {
+      SH.API.toggleFavorite(isPost ? 'post' : 'guide', guideId).then(function (res) {
         saved = res && typeof res.favorited === 'boolean' ? res.favorited : !saved;
         paintSave();
         SH.toast(saved ? '已收藏这篇攻略' : '已取消收藏');
@@ -476,7 +487,7 @@
         return;
       }
       if (submit) submit.disabled = true;
-      SH.API.commentGuide(guideId, { content: content }).then(function (res) {
+      (isPost ? SH.API.commentPost : SH.API.commentGuide)(guideId, { content: content }).then(function (res) {
         var user = SH.user() || {};
         var fresh = res && res.id ? res : {
           id: 'local-' + Date.now(),
@@ -497,7 +508,8 @@
     });
   }
 
-  SH.API.guide(guideId).then(function (guide) {
+  (isPost ? SH.API.post : SH.API.guide)(guideId).then(function (guide) {
+    if (isPost) { guide.guide_type = 'story'; guide.read_count = guide.views; }
     renderGuide(guide);
     return SH.API.guides({});
   }, function (err) {

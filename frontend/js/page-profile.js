@@ -98,7 +98,7 @@
     var isDest = item.target_type === 'destination';
     var title = isDest ? item.dest_name : (item.guide_title || item.post_title || '已下架内容');
     var cover = isDest ? item.dest_cover : (item.guide_cover || item.post_cover);
-    var href = isDest ? 'destination-detail.html?id=' + item.target_id : 'guide-detail.html?id=' + item.target_id;
+    var href = isDest ? 'destination-detail.html?id=' + item.target_id : 'guide-detail.html?' + (item.target_type === 'post' ? 'type=post&' : '') + 'id=' + item.target_id;
     var meta = isDest ? ((item.dest_region || '') + ' · 目的地') : (item.target_type === 'guide' ? '攻略' : '游记');
     return '<a class="group overflow-hidden rounded-[18px] border border-line bg-cream transition hover:shadow-card" href="' + href + '">' +
       '<div class="h-32 overflow-hidden bg-[#A8B49A]">' + (cover ? '<img alt="" class="h-full w-full object-cover transition group-hover:scale-105" src="' + SH.img(cover) + '">' : '') + '</div>' +
@@ -163,6 +163,7 @@
       '<p class="mt-1.5 text-[9px] text-ink/40">' + SH.esc(dateRange(order)) + ' · ' + (order.guests || 1) + ' 位成人</p>' +
       '<p class="mt-1 text-[9px] text-ink/40">' + SH.esc(summary || '无附加项目') + '</p></div>' +
       '<div class="flex items-end justify-between gap-4 sm:block sm:text-right"><p class="font-display text-[22px] font-semibold text-coral">' + SH.money(order.amount) + '</p>' +
+      (order.refund_amount != null ? '<p class="text-[10px]">模拟退款 ' + SH.money(order.refund_amount) + '</p>' : '') +
       '<div class="mt-2 flex gap-2 sm:justify-end">' + actions + '</div></div></div></article>';
   }
 
@@ -187,7 +188,7 @@
     host.querySelectorAll('[data-refund]').forEach(function (button) {
       button.addEventListener('click', async function () {
         if (!window.confirm('申请退订后订单将标记为已退款（模拟），确定吗？')) return;
-        try { await SH.API.cancelOrder(button.dataset.refund); SH.toast('已提交退订（模拟退款）'); loadOrders(currentStatus); }
+        try { var result = await SH.API.cancelOrder(button.dataset.refund); SH.toast('已退订，模拟退款 ' + SH.money(result.refund_amount)); loadOrders(currentStatus); }
         catch (err) { SH.toast(err.message, 'error'); }
       });
     });
@@ -286,10 +287,10 @@
           var cover = item.guide_cover || item.post_cover;
           var typeText = item.target_type === 'guide' ? '攻略' : '游记';
           return '<div class="group flex items-center gap-4 rounded-[18px] border border-line bg-cream p-3 transition hover:shadow-card">' +
-            '<a class="h-20 w-24 shrink-0 overflow-hidden rounded-[13px] bg-[#B29B7F]" href="guide-detail.html?id=' + item.target_id + '">' +
+            '<a class="h-20 w-24 shrink-0 overflow-hidden rounded-[13px] bg-[#B29B7F]" href="guide-detail.html?' + (item.target_type === 'post' ? 'type=post&' : '') + 'id=' + item.target_id + '">' +
             (cover ? '<img alt="" class="h-full w-full object-cover" src="' + SH.img(cover) + '">' : '') + '</a>' +
             '<div class="min-w-0 flex-1"><p class="text-[8px] text-ink/35">' + typeText + '</p>' +
-            '<a class="mt-1 block font-display text-[17px] font-semibold" href="guide-detail.html?id=' + item.target_id + '">' + SH.esc(title) + '</a>' +
+            '<a class="mt-1 block font-display text-[17px] font-semibold" href="guide-detail.html?' + (item.target_type === 'post' ? 'type=post&' : '') + 'id=' + item.target_id + '">' + SH.esc(title) + '</a>' +
             '<p class="mt-1 text-[8px] text-ink/35">' + SH.fmtDate(item.created_at) + ' 收藏</p></div>' +
             '<button class="mr-2 text-ink/25 transition hover:text-coral" data-unfav="' + item.target_type + ':' + item.target_id + '" type="button"><iconify-icon icon="mdi:heart-off-outline"></iconify-icon></button></div>';
         }).join('')
@@ -417,10 +418,12 @@
       event.preventDefault();
       var oldPassword = document.getElementById('oldPassword').value;
       var newPassword = document.getElementById('newPassword').value;
+      if (newPassword !== document.getElementById('confirmPassword').value) { SH.toast('两次输入的新密码不一致', 'warn'); return; }
       if (newPassword.length < 6) { SH.toast('新密码至少 6 位', 'warn'); return; }
       try {
         await SH.API.changePassword({ oldPassword: oldPassword, newPassword: newPassword });
-        SH.toast('密码已更新');
+        SH.session.clear();
+        location.assign('login.html?next=profile.html');
         passwordForm.reset();
         passwordForm.classList.add('hidden');
         passwordForm.classList.remove('grid');

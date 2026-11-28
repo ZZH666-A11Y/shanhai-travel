@@ -79,15 +79,17 @@
 
 ---
 
+密码更新后，已有会话失效，需要重新登录。游记编辑与详情使用相同的富文本标签白名单。
+
 ## 7. 订单（模拟支付）`/api/orders`
 
 | 方法 | 路径 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
 | GET | `/orders?status=` | 需要 | `{total, items[]}`，每单含 `items[]` |
 | GET | `/orders/:id` | 需要 | 单笔详情（仅本人或管理员） |
-| POST | `/orders` | 需要 | `{orderType:'package'\|'hotel'\|'ticket', destinationId, title, checkIn, checkOut, guests, items:[{itemType,itemName,unitPrice,quantity}], contactName, contactPhone, remark}`，事务写 `orders + order_items`，`order_no` 形如 `SH202611222122285909`，状态 `pending` |
+| POST | `/orders` | 需要 | `{orderType:'package'\|'hotel'\|'ticket', destinationId, checkIn, checkOut, guests, roomCount?, items:[{itemType,itemId}], contactName, contactPhone, remark}`，服务端按目录、出行人数、晚数、早鸟规则计价，事务写 `orders + order_items`，`order_no` 形如 `SH202611222122285909`，状态 `pending` |
 | POST | `/orders/:id/pay` | 需要 | `{payMethod:'mock-alipay'\|'mock-wechat'\|'mock-card'\|'mock-balance'}`，**只把 status 改成 `paid` 并写 `paid_at`**，返回 `mock:true` |
-| POST | `/orders/:id/cancel` | 需要 | `pending → cancelled`；`paid → refunded`（模拟退款） |
+| POST | `/orders/:id/cancel` | 需要 | `pending → cancelled`；`paid → refunded`（模拟退款）。返回并持久保存 `refund_amount`，距入住 ≥3 天为全额，1–2 天为半额，当天及以后为 0。 |
 
 订单状态机：
 

@@ -6,9 +6,6 @@
 --             used by the *simulated* payment flow (no real charge).
 -- =============================================================
 
-CREATE DATABASE IF NOT EXISTS `shanhai_travel`
-  DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `shanhai_travel`;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -16,7 +13,6 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- -------------------------------------------------------------
 -- 1. users  用户表
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `id`            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `username`      VARCHAR(40)  NOT NULL COMMENT '登录名',
@@ -40,7 +36,6 @@ CREATE TABLE `users` (
 -- -------------------------------------------------------------
 -- 2. destinations  目的地
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `destinations`;
 CREATE TABLE `destinations` (
   `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `slug`         VARCHAR(60)  NOT NULL COMMENT 'URL 用短名',
@@ -76,7 +71,6 @@ CREATE TABLE `destinations` (
 -- -------------------------------------------------------------
 -- 3. destination_images  目的地相册
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `destination_images`;
 CREATE TABLE `destination_images` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `destination_id` INT UNSIGNED NOT NULL,
@@ -91,7 +85,6 @@ CREATE TABLE `destination_images` (
 -- -------------------------------------------------------------
 -- 4. tickets  门票
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `tickets`;
 CREATE TABLE `tickets` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `destination_id` INT UNSIGNED NOT NULL,
@@ -110,7 +103,6 @@ CREATE TABLE `tickets` (
 -- -------------------------------------------------------------
 -- 5. experiences  当地体验
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `experiences`;
 CREATE TABLE `experiences` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `destination_id` INT UNSIGNED NOT NULL,
@@ -127,7 +119,6 @@ CREATE TABLE `experiences` (
 -- -------------------------------------------------------------
 -- 6. packages  行程套餐（预订页第 1 步）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `packages`;
 CREATE TABLE `packages` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `destination_id` INT UNSIGNED NOT NULL,
@@ -145,7 +136,6 @@ CREATE TABLE `packages` (
 -- -------------------------------------------------------------
 -- 7. hotels / hotel_rooms  酒店与房型
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `hotels`;
 CREATE TABLE `hotels` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name`        VARCHAR(100) NOT NULL,
@@ -160,7 +150,6 @@ CREATE TABLE `hotels` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='酒店';
 
-DROP TABLE IF EXISTS `hotel_rooms`;
 CREATE TABLE `hotel_rooms` (
   `id`        INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `hotel_id`  INT UNSIGNED NOT NULL,
@@ -177,7 +166,6 @@ CREATE TABLE `hotel_rooms` (
 -- -------------------------------------------------------------
 -- 8. addons  附加服务（接送 / 保险 …）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `addons`;
 CREATE TABLE `addons` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name`        VARCHAR(80) NOT NULL,
@@ -191,7 +179,6 @@ CREATE TABLE `addons` (
 -- -------------------------------------------------------------
 -- 9. guides  攻略 / 游记（编辑内容，来自 author_id）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `guides`;
 CREATE TABLE `guides` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `author_id`      INT UNSIGNED DEFAULT NULL,
@@ -217,7 +204,6 @@ CREATE TABLE `guides` (
 -- -------------------------------------------------------------
 -- 10. posts  用户发布的旅行记录
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `posts`;
 CREATE TABLE `posts` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id`        INT UNSIGNED NOT NULL,
@@ -241,7 +227,6 @@ CREATE TABLE `posts` (
 -- -------------------------------------------------------------
 -- 11. comments  评论 / 评分（目的地、攻略、游记共表）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `comments`;
 CREATE TABLE `comments` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id`        INT UNSIGNED NOT NULL,
@@ -260,7 +245,6 @@ CREATE TABLE `comments` (
 -- -------------------------------------------------------------
 -- 12. favorites  收藏（目的地 / 攻略 / 游记）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `favorites`;
 CREATE TABLE `favorites` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id`     INT UNSIGNED NOT NULL,
@@ -276,8 +260,8 @@ CREATE TABLE `favorites` (
 -- -------------------------------------------------------------
 -- 13. orders  订单（支付为模拟流程，不产生真实交易）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders` (
+  `refund_amount` DECIMAL(10,2) DEFAULT NULL,
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_no`       VARCHAR(32) NOT NULL,
   `user_id`        INT UNSIGNED NOT NULL,
@@ -304,7 +288,6 @@ CREATE TABLE `orders` (
   CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单（模拟支付）';
 
-DROP TABLE IF EXISTS `order_items`;
 CREATE TABLE `order_items` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_id`    INT UNSIGNED NOT NULL,
@@ -321,8 +304,8 @@ CREATE TABLE `order_items` (
 -- -------------------------------------------------------------
 -- 14. page_views  页面访问日志（数据看板用）
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `page_views`;
 CREATE TABLE `page_views` (
+  `source` ENUM('legacy','demo','request') NOT NULL DEFAULT 'legacy',
   `id`         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `path`       VARCHAR(120) NOT NULL,
   `user_id`    INT UNSIGNED DEFAULT NULL,
@@ -335,7 +318,6 @@ CREATE TABLE `page_views` (
 -- -------------------------------------------------------------
 -- 15. notices  公告
 -- -------------------------------------------------------------
-DROP TABLE IF EXISTS `notices`;
 CREATE TABLE `notices` (
   `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `title`      VARCHAR(120) NOT NULL,
