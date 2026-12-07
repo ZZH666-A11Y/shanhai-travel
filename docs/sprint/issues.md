@@ -73,7 +73,7 @@ Beta is a **planned scope increase**, not a late change: the five items below co
 
 | Issue | Title | Type | Owner | SP | Sprint | Commit range |
 | --- | --- | --- | --- | --- | --- | --- |
-| #36 | `routes` table + homepage hero and route section rendered from data (A1) | database | `TBD` | 5 *(proposed)* | Beta-1 | `—` |
+| #36 | `routes` table + homepage hero and route section rendered from data (A1) | database | `TBD` | 5 *(proposed)* | Beta-1 | `2627ef3` (schema only) |
 | #37 | Guide tags visible on the guide detail page (A2) | database | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
 | #38 | Route / story filter returns results (A3) | frontend | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
 | #39 | Users can delete their own comments (A4) | backend | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
@@ -83,6 +83,6 @@ Beta is a **planned scope increase**, not a late change: the five items below co
 
 | Beta check-in | What landed | Issues |
 | --- | --- | --- |
-| `routes` DDL added to `database/schema.sql` (the commit that introduces this table) | table design only: no API endpoint, no seed rows, no front-end wiring | #36 (in progress) |
+| `2627ef3` — `routes` DDL added to `database/schema.sql` | table design only: no API endpoint, no seed rows, no front-end wiring | #36 (in progress) |
 
 > Owners stay `TBD` until the team confirms them at the next standup, and every commit cell stays `—` until that issue actually lands a commit on `main`. A blank cell is the honest reading of a sprint that has just started — the same column is full for Alpha only because Alpha shipped.
