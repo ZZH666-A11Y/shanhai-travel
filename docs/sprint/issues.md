@@ -64,3 +64,25 @@ Because the team worked on one branch with five integration commits, each issue 
 | `8fa743b` | 2026-11-24 22:35 | `feat(web): wire all 13 pages to the real API and drop localStorage demo state` | #06 #07 #16–#26 #33 |
 | `a03bef9` | 2026-11-26 23:10 | `docs(ops): add API reference, deployment guide and running screenshots` | #27 #28 #29 #30 #31 |
 | release commit `cc54319` | 2026-11-28 19:30 | `docs(release): finalize README, user report and sprint essays` | #32 #34 #35 |
+
+---
+
+## Beta backlog (opened 2026-12-07)
+
+Beta is a **planned scope increase**, not a late change: the five items below come from the post-Alpha usage report (`使用报告.md`), not from the Alpha commitment. The Alpha scope above stays at 35 issues / 120 SP; Beta starts a fresh count at #36.
+
+| Issue | Title | Type | Owner | SP | Sprint | Commit range |
+| --- | --- | --- | --- | --- | --- | --- |
+| #36 | `routes` table + homepage hero and route section rendered from data (A1) | database | `TBD` | 5 *(proposed)* | Beta-1 | `—` |
+| #37 | Guide tags visible on the guide detail page (A2) | database | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
+| #38 | Route / story filter returns results (A3) | frontend | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
+| #39 | Users can delete their own comments (A4) | backend | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
+| #40 | Read count does not rise on every refresh (A5) | backend | `TBD` | 3 *(proposed)* | Beta-1 | `—` |
+
+**Beta scope: 5 issues / 17 story points (proposed).** The estimates are scaled against the two closest Alpha items — #16 (home page wired to `/api/home`) at 6 SP and #19 (guide list + detail) at 5 SP — because the usage report rates all five as "1–2 day" work.
+
+| Beta check-in | What landed | Issues |
+| --- | --- | --- |
+| `routes` DDL added to `database/schema.sql` (the commit that introduces this table) | table design only: no API endpoint, no seed rows, no front-end wiring | #36 (in progress) |
+
+> Owners stay `TBD` until the team confirms them at the next standup, and every commit cell stays `—` until that issue actually lands a commit on `main`. A blank cell is the honest reading of a sprint that has just started — the same column is full for Alpha only because Alpha shipped.

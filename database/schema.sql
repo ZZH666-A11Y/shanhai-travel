@@ -346,4 +346,28 @@ CREATE TABLE `notices` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='公告';
 
+-- -------------------------------------------------------------
+-- 16. routes  首页线路（Beta A1：首页 hero 与线路区块改为数据驱动）
+--     days 表示几天行程，route_json 存逐日安排，
+--     前端只负责渲染，不再写死任何线路文案。
+-- -------------------------------------------------------------
+DROP TABLE IF EXISTS `routes`;
+CREATE TABLE `routes` (
+  `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title`          VARCHAR(120) NOT NULL COMMENT '线路名，如「苍山洱海 3 日」',
+  `summary`        VARCHAR(255) DEFAULT NULL,
+  `destination_id` INT UNSIGNED DEFAULT NULL COMMENT '关联目的地，可为空（跨城市线路）',
+  `days`           TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '行程天数',
+  `route_json`     JSON DEFAULT NULL COMMENT '逐日安排 [{day,title,items:[…]}]',
+  `cover_image`    VARCHAR(255) DEFAULT NULL,
+  `sort_order`     SMALLINT NOT NULL DEFAULT 0 COMMENT '首页展示顺序，小的在前',
+  `status`         ENUM('published','hidden') NOT NULL DEFAULT 'published',
+  `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_route_status` (`status`, `sort_order`),
+  KEY `idx_route_dest` (`destination_id`),
+  CONSTRAINT `fk_route_dest` FOREIGN KEY (`destination_id`) REFERENCES `destinations` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='首页线路';
+
 SET FOREIGN_KEY_CHECKS = 1;
