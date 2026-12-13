@@ -281,13 +281,5 @@ Design decisions:
 
 ---
 
-## 12. Team
-
-| Member | GitHub | Responsibilities |
-| --- | --- | --- |
-| Liu Ruizhi | [@Llzy-666](https://github.com/Llzy-666) | Back end: API, auth, order transactions, deployment scripts |
-| Zhang Zexin | [@zzx66689](https://github.com/zzx66689) | Testing: test cases, API smoke tests, page regression |
-| Zhao Zihan | [@ZZH66-A11Y](https://github.com/ZZH66-A11Y) | Front end: page structure and visuals, interaction wiring |
-| He Zhihua | [@LegendofLitang](https://github.com/LegendofLitang) | Testing: data validation, dashboard verification, documentation |
 
 Course project for *Software Engineering* (FZU–MU), team **GOAT_666**. Built for educational use; not intended for production or commercial operation.
