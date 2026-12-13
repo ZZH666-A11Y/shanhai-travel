@@ -159,7 +159,7 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
 <div>
 <h2 class="font-display text-[21px] font-semibold">最近订单</h2>
-<p class="mt-1 text-[9px] text-ink/40">按创建时间倒序，最多 8 条；金额均为模拟支付。</p>
+<p class="mt-1 text-[9px] leading-5 text-ink/40">按创建时间倒序，最多 8 条；金额均为模拟支付。paid 在用户端显示为「待出行」，后台显示为「已支付」，两者是同一状态。</p>
 </div>
 <span class="rounded-full bg-sand px-2.5 py-1 text-[8px] font-semibold text-ink/45">模拟交易</span>
 </div>
@@ -190,6 +190,7 @@
 <div class="flex items-center gap-2"><input class="h-9 w-44 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-filter="destinations" placeholder="搜索目的地名称" type="search"><button class="flex h-9 items-center gap-1 rounded-full bg-pine px-3 text-[9px] font-semibold text-cream" data-add="destinations" type="button"><iconify-icon icon="mdi:plus"></iconify-icon>新增目的地</button></div>
 </div>
 <div class="mt-4" data-list="destinations"></div>
+<div class="mt-3 flex items-center justify-between text-[9px] text-ink/45" id="destinationsPager"></div>
 </section>
 <section class="hidden" data-admin-panel="guides">
 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -211,6 +212,7 @@
 <div class="flex items-center gap-2"><input class="h-9 w-52 rounded-full border border-line bg-white px-4 text-[9px] outline-none focus:border-pine" data-user-search="" placeholder="搜索用户名 / 昵称 / 邮箱" type="search"><button class="flex h-9 items-center gap-1 rounded-full border border-line bg-cream px-3 text-[9px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" data-user-reload="" type="button"><iconify-icon icon="mdi:refresh"></iconify-icon>刷新</button></div>
 </div>
 <div class="mt-4" data-list="users"></div>
+<div class="mt-3 flex items-center justify-between text-[9px] text-ink/45" id="usersPager"></div>
 </section>
 <section class="hidden" data-admin-panel="notices">
 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -240,8 +242,9 @@
 <div class="flex flex-wrap items-start gap-3">
 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-coral/15 text-coral"><iconify-icon class="text-[20px]" icon="mdi:robot-happy-outline"></iconify-icon></span>
 <div class="min-w-0 flex-1">
-<div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-[17px] font-semibold">AI 行程助手</h2><span class="rounded-full bg-coral px-2 py-0.5 text-[8px] font-semibold text-white">扩展功能 · 即将上线</span></div>
-<p class="mt-1.5 text-[9px] leading-5 text-ink/50">上线后管理员可配置推荐模型与内容池，用户输入目的地、天数和偏好即可获得参考行程。当前版本仅作功能占位，不提供实际对话能力。</p>
+<div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-[17px] font-semibold">AI 行程建议</h2><span class="rounded-full bg-[#E7F0E8] px-2 py-0.5 text-[8px] font-semibold text-pine">已在用户端开放</span></div>
+<p class="mt-1.5 text-[9px] leading-5 text-ink/50">用户可在目的地详情页点击「AI 行程建议」，由本地关键词规则返回可点击的目的地组合；后台暂不提供模型配置，避免出现两套不一致的入口。</p>
+<p class="mt-2 text-[9px] font-semibold text-pine"><a class="hover:text-coral" href="destination-detail.html?id=1">去用户端查看效果 →</a></p>
 </div>
 </div>
 </div>
@@ -279,7 +282,10 @@
     posts: [],
     users: [],
     notices: [],
-    filter: { destinations: '', guides: '', posts: '', users: '' }
+    filter: { destinations: '', guides: '', posts: '', users: '' },
+    page: { destinations: 1, users: 1 },
+    pages: { destinations: 1, users: 1 },
+    totals: { destinations: 0, users: 0 }
   };
   var modal = { root: null, form: null, body: null, title: null, hint: null, submit: null, onSave: null };
 
@@ -313,6 +319,20 @@
   };
   function badge(text, tone) {
     return '<span class="' + (BADGE[tone] || BADGE.off) + '">' + esc(text) + '</span>';
+  }
+
+  /* 分页器（U60）：用户 / 目的地列表接后端 page/pageSize */
+  function renderPager(name) {
+    var host = document.getElementById(name + 'Pager');
+    if (!host) { return; }
+    var page = state.page[name] || 1;
+    var pages = state.pages[name] || 1;
+    var total = state.totals[name] || 0;
+    host.innerHTML = '<span>共 ' + total + ' 条 · 第 ' + page + ' / ' + pages + ' 页</span>'
+      + '<span class="flex gap-2">'
+      + '<button class="h-7 rounded-full border border-line px-3 text-[8px] ' + (page <= 1 ? 'cursor-not-allowed text-ink/25' : 'text-ink/60 transition hover:border-pine hover:text-pine') + '" data-page-go="' + name + '" data-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' type="button">上一页</button>'
+      + '<button class="h-7 rounded-full border border-line px-3 text-[8px] ' + (page >= pages ? 'cursor-not-allowed text-ink/25' : 'text-ink/60 transition hover:border-pine hover:text-pine') + '" data-page-go="' + name + '" data-page="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' type="button">下一页</button>'
+      + '</span>';
   }
 
   function table(name, heads, rows, empty) {
@@ -471,9 +491,12 @@
     }).catch(function (error) { fail(error, '概览'); });
   }
   function loadDestinations() {
-    return SH.API.adminDestinations().then(function (data) {
+    return SH.API.adminDestinations(state.page.destinations, state.filter.destinations.trim() || undefined).then(function (data) {
       state.destinations = (data && data.items) || [];
+      state.pages.destinations = Number(data && data.pages) || 1;
+      state.totals.destinations = Number(data && data.total) || 0;
       renderDestinations();
+      renderPager('destinations');
     }).catch(function (error) { fail(error, '目的地'); });
   }
   function loadGuides() {
@@ -489,9 +512,12 @@
     }).catch(function (error) { fail(error, '游记'); });
   }
   function loadUsers() {
-    return SH.API.adminUsers(state.filter.users.trim() || undefined).then(function (data) {
+    return SH.API.adminUsers(state.filter.users.trim() || undefined, state.page.users).then(function (data) {
       state.users = (data && data.items) || [];
+      state.pages.users = Number(data && data.pages) || 1;
+      state.totals.users = Number(data && data.total) || 0;
       renderUsers();
+      renderPager('users');
     }).catch(function (error) { fail(error, '用户'); });
   }
   function loadNotices() {
@@ -615,23 +641,30 @@
   function openGuideForm(item) {
     openForm({
       title: '编辑攻略',
-      hint: '当前后端仅保存「状态」，标题 / 摘要 / 正文 / 类型 / 封面的修改不会写回数据库。',
+      hint: '标题、摘要、正文、天数、类型、封面、关联目的地、状态与推荐位都会写回数据库；推荐位与点赞数相互独立。',
       fields: [
         { key: 'title', label: '标题', wide: true },
         { key: 'excerpt', label: '摘要', type: 'textarea', wide: true },
         { key: 'content', label: '正文', type: 'textarea', wide: true },
+        { key: 'days', label: '行程天数文案（如 3 天 2 晚）' },
+        { key: 'destinationId', label: '关联目的地 ID（可留空）', type: 'number' },
         { key: 'guideType', label: '类型', type: 'select', options: optionsOf(GUIDE_TYPE) },
         { key: 'coverImage', label: '封面图 URL' },
-        { key: 'status', label: '状态', type: 'select', options: optionsOf(GUIDE_STATUS) }
+        { key: 'status', label: '状态', type: 'select', options: optionsOf(GUIDE_STATUS) },
+        { key: 'featured', label: '推荐位', type: 'checkbox', checkboxLabel: '设为首页/列表推荐', wide: true }
       ],
       values: {
         title: item.title, excerpt: item.excerpt, content: item.content,
-        guideType: item.guide_type, coverImage: item.cover_image, status: item.status
+        days: item.days, destinationId: item.destination_id,
+        guideType: item.guide_type, coverImage: item.cover_image, status: item.status,
+        featured: Number(item.featured) ? '1' : ''
       },
       onSave: function (values) {
         return SH.API.adminUpdateGuide(item.id, {
           title: values.title, excerpt: values.excerpt, content: values.content,
-          guide_type: values.guideType, cover_image: values.coverImage, status: values.status
+          days: values.days, destinationId: values.destinationId ? Number(values.destinationId) : null,
+          guideType: values.guideType, coverImage: values.coverImage, status: values.status,
+          featured: values.featured ? 1 : 0
         }).then(function () {
           SH.toast('已保存');
           loadGuides();
@@ -789,11 +822,18 @@
   });
 
   /* ------------------------------ 搜索 / Tab ------------------------------ */
+  var destinationSearchTimer = null;
   all('[data-filter]').forEach(function (input) {
     input.addEventListener('input', function () {
       var key = input.getAttribute('data-filter');
       state.filter[key] = input.value || '';
-      if (key === 'destinations') renderDestinations();
+      if (key === 'destinations') {
+        window.clearTimeout(destinationSearchTimer);
+        destinationSearchTimer = window.setTimeout(function () {
+          state.page.destinations = 1;
+          loadDestinations();
+        }, 320);
+      }
       if (key === 'guides') renderGuides();
       if (key === 'posts') renderPosts();
     });
@@ -804,6 +844,7 @@
   if (userSearch) {
     userSearch.addEventListener('input', function () {
       state.filter.users = userSearch.value || '';
+      state.page.users = 1;
       window.clearTimeout(userSearchTimer);
       userSearchTimer = window.setTimeout(loadUsers, 320);
     });
@@ -903,6 +944,17 @@
         window.location.href = 'login.html';
       });
     });
+  });
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest ? event.target.closest('[data-page-go]') : null;
+    if (!button) { return; }
+    var name = button.getAttribute('data-page-go');
+    var page = Number(button.getAttribute('data-page'));
+    if (!name || !(page >= 1) || page === state.page[name]) { return; }
+    state.page[name] = page;
+    if (name === 'destinations') { loadDestinations(); }
+    if (name === 'users') { loadUsers(); }
   });
 
   /* ------------------------------ 启动 ------------------------------ */

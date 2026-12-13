@@ -56,14 +56,17 @@ admin.get('/users', wrap(async (req, res) => {
     const like = `%${req.query.q}%`;
     params.push(like, like, like);
   }
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = Math.min(100, Number(req.query.pageSize) || 20);
+  const totalRow = await db.queryOne(`SELECT COUNT(*) AS c FROM users u ${where}`, params);
   const rows = await db.query(
     `SELECT u.id, u.username, u.display_name, u.avatar, u.email, u.city, u.role, u.status, u.created_at, u.last_login_at,
             (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count,
             (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id) AS post_count
-     FROM users u ${where} ORDER BY u.id ASC`,
+     FROM users u ${where} ORDER BY u.id ASC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
     params
   );
-  ok(res, { total: rows.length, items: rows });
+  ok(res, { total: totalRow.c, page, pageSize, pages: Math.max(1, Math.ceil(totalRow.c / pageSize)), items: rows });
 }));
 
 admin.put('/users/:id', wrap(async (req, res) => {
@@ -81,7 +84,13 @@ admin.put('/users/:id', wrap(async (req, res) => {
   }
   assert(fields.length, 400, '没有需要更新的内容', 'EMPTY');
   params.push(id);
-  await db.query(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params);
+  // 事务内再确认调用者仍是有效管理员，避免被降权后仍能改人（服务器版原有行为）
+  await db.withTransaction(async conn => {
+    const [admins] = await conn.execute("SELECT id FROM users WHERE role='admin' AND status='active' ORDER BY id FOR UPDATE");
+    assert(admins.some(user => user.id === req.user.id), 403, '需要有效管理员权限', 'FORBIDDEN');
+    const [result] = await conn.execute(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params);
+    assert(result.affectedRows, 404, '用户不存在', 'NOT_FOUND');
+  });
   ok(res, null, '用户已更新');
 }));
 
@@ -89,14 +98,25 @@ admin.put('/users/:id', wrap(async (req, res) => {
 /*  目的地 CRUD                                                        */
 /* ------------------------------------------------------------------ */
 
-admin.get('/destinations', wrap(async (_req, res) => {
+admin.get('/destinations', wrap(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = Math.min(100, Number(req.query.pageSize) || 20);
+  const params = [];
+  let where = '';
+  if (req.query.q) {
+    where = 'WHERE d.name LIKE ? OR d.slug LIKE ? OR d.subtitle LIKE ?';
+    const like = `%${req.query.q}%`;
+    params.push(like, like, like);
+  }
+  const totalRow = await db.queryOne(`SELECT COUNT(*) AS c FROM destinations d ${where}`, params);
   const rows = await db.query(
     `SELECT d.*,
             (SELECT COUNT(*) FROM tickets t WHERE t.destination_id = d.id) AS ticket_count,
             (SELECT COUNT(*) FROM favorites f WHERE f.target_type = 'destination' AND f.target_id = d.id) AS favorite_count
-     FROM destinations d ORDER BY d.sort_order, d.id`
+     FROM destinations d ${where} ORDER BY d.sort_order, d.id LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+    params
   );
-  ok(res, { total: rows.length, items: rows });
+  ok(res, { total: totalRow.c, page, pageSize, pages: Math.max(1, Math.ceil(totalRow.c / pageSize)), items: rows });
 }));
 
 admin.post('/destinations', wrap(async (req, res) => {
@@ -156,9 +176,15 @@ admin.put('/destinations/:id', wrap(async (req, res) => {
 
 admin.delete('/destinations/:id', wrap(async (req, res) => {
   const id = Number(req.params.id);
-  const used = await db.queryOne('SELECT COUNT(*) AS c FROM orders WHERE destination_id = ?', [id]);
-  assert(!used.c, 409, '该目的地已有订单，不能删除；可以改为下线', 'IN_USE');
-  await db.query('DELETE FROM destinations WHERE id = ?', [id]);
+  await db.withTransaction(async conn => {
+    const [[dest]] = await conn.execute('SELECT id FROM destinations WHERE id=? FOR UPDATE', [id]);
+    assert(dest, 404, '目的地不存在', 'NOT_FOUND');
+    const [[order]] = await conn.execute('SELECT id FROM orders WHERE destination_id=? LIMIT 1', [id]);
+    assert(!order, 409, '该目的地已有订单，不能删除；可以改为下线', 'IN_USE');
+    await conn.execute("DELETE FROM favorites WHERE target_type='destination' AND target_id=?", [id]);
+    await conn.execute("DELETE FROM comments WHERE target_type='destination' AND target_id=?", [id]);
+    await conn.execute('DELETE FROM destinations WHERE id=?', [id]);
+  });
   ok(res, null, '目的地已删除');
 }));
 
@@ -178,16 +204,44 @@ admin.get('/guides', wrap(async (_req, res) => {
 
 admin.put('/guides/:id', wrap(async (req, res) => {
   const id = Number(req.params.id);
-  const exist = await db.queryOne('SELECT id FROM guides WHERE id = ?', [id]);
+  const exist = await db.queryOne('SELECT * FROM guides WHERE id = ?', [id]);
   assert(exist, 404, '攻略不存在', 'NOT_FOUND');
+
+  const fields = [];
+  const params = [];
+  if (req.body.title !== undefined) {
+    const title = String(req.body.title).trim();
+    assert(title.length >= 2, 400, '标题至少 2 个字', 'BAD_TITLE');
+    fields.push('title = ?');
+    params.push(title.slice(0, 140));
+  }
+  if (req.body.excerpt !== undefined) { fields.push('excerpt = ?'); params.push(String(req.body.excerpt).slice(0, 255)); }
+  if (req.body.content !== undefined) { fields.push('content = ?'); params.push(String(req.body.content)); }
+  if (req.body.days !== undefined) { fields.push('days = ?'); params.push(String(req.body.days).slice(0, 30)); }
+  if (req.body.coverImage !== undefined) { fields.push('cover_image = ?'); params.push(String(req.body.coverImage).slice(0, 255) || null); }
+  if (req.body.guideType !== undefined) {
+    assert(['guide', 'story'].includes(req.body.guideType), 400, '类型不正确', 'BAD_TYPE');
+    fields.push('guide_type = ?');
+    params.push(req.body.guideType);
+  }
+  if (req.body.destinationId !== undefined) {
+    fields.push('destination_id = ?');
+    params.push(req.body.destinationId ? Number(req.body.destinationId) : null);
+  }
   if (req.body.status !== undefined) {
     assert(['published', 'hidden'].includes(req.body.status), 400, '状态不正确', 'BAD_STATUS');
-    await db.query('UPDATE guides SET status = ? WHERE id = ?', [req.body.status, id]);
+    fields.push('status = ?');
+    params.push(req.body.status);
   }
+  // 推荐位是独立字段，绝不能拿 like_count 当计数器（缺陷 U58）
   if (req.body.featured !== undefined) {
-    await db.query('UPDATE guides SET like_count = like_count + ? WHERE id = ?', [req.body.featured ? 1 : 0, id]);
+    fields.push('featured = ?');
+    params.push(req.body.featured ? 1 : 0);
   }
-  ok(res, null, '攻略已更新');
+  assert(fields.length, 400, '没有需要更新的内容', 'EMPTY');
+  params.push(id);
+  await db.query(`UPDATE guides SET ${fields.join(', ')} WHERE id = ?`, params);
+  ok(res, await db.queryOne('SELECT * FROM guides WHERE id = ?', [id]), '攻略已更新');
 }));
 
 admin.delete('/guides/:id', wrap(async (req, res) => {
@@ -258,28 +312,35 @@ admin.delete('/notices/:id', wrap(async (req, res) => {
 /* ------------------------------------------------------------------ */
 
 const insights = express.Router();
+// 经营数据只对管理员开放（缺陷 U53 / X2：之前一路漏挂权限检查）
+insights.use(requireAdmin);
 
 insights.get('/overview', wrap(async (req, res) => {
   const range = [7, 30, 90].includes(Number(req.query.range)) ? Number(req.query.range) : 30;
 
-  const [daily, category, region, totals, topDestinations] = await Promise.all([
+  const [daily, category, region, totals, topDestinations, health] = await Promise.all([
     db.query(
       `SELECT DATE(created_at) AS d, COUNT(*) AS views FROM page_views
        WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY) GROUP BY DATE(created_at)`,
       [range]
     ),
+    // 所有板块都按所选时间窗过滤（缺陷 U55：之前只有趋势图跟着变）
     db.query(
       `SELECT d.category, COUNT(DISTINCT d.id) AS destinations,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END), 0) AS amount,
               COUNT(o.id) AS orders
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid'
-       GROUP BY d.category`
+       FROM destinations d
+       LEFT JOIN orders o ON o.destination_id = d.id AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.category`,
+      [range]
     ),
     db.query(
       `SELECT d.region, COUNT(DISTINCT d.id) AS destinations, COUNT(o.id) AS orders,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END), 0) AS amount
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id AND o.status = 'paid'
-       GROUP BY d.region ORDER BY amount DESC`
+       FROM destinations d
+       LEFT JOIN orders o ON o.destination_id = d.id AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.region ORDER BY amount DESC`,
+      [range]
     ),
     db.queryOne(
       `SELECT (SELECT COUNT(*) FROM page_views WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)) AS views,
@@ -291,8 +352,17 @@ insights.get('/overview', wrap(async (req, res) => {
     db.query(
       `SELECT d.id, d.name, d.cover_image, d.rating, COUNT(o.id) AS orders,
               COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount END),0) AS amount
-       FROM destinations d LEFT JOIN orders o ON o.destination_id = d.id
-       GROUP BY d.id ORDER BY orders DESC, amount DESC LIMIT 6`
+       FROM destinations d
+       LEFT JOIN orders o ON o.destination_id = d.id AND o.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+       GROUP BY d.id ORDER BY orders DESC, amount DESC LIMIT 6`,
+      [range]
+    ),
+    // 内容健康度用真实评论状态计算，不再写死 1,284 / 37 / 96.2%（缺陷 U54）
+    db.queryOne(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(status = 'hidden'), 0) AS hidden,
+              COALESCE(SUM(status = 'visible'), 0) AS visible
+       FROM comments`
     )
   ]);
 
@@ -330,6 +400,12 @@ insights.get('/overview', wrap(async (req, res) => {
       users: Number(totals.users)
     },
     topDestinations: topDestinations.map((d) => ({ ...d, amount: Number(d.amount), orders: Number(d.orders) })),
+    contentHealth: {
+      total: Number(health.total || 0),
+      hidden: Number(health.hidden || 0),
+      visible: Number(health.visible || 0),
+      passRate: Number(health.total) ? Number(((Number(health.visible) / Number(health.total)) * 100).toFixed(1)) : 100
+    },
     note: '所有金额均为模拟支付统计，不涉及真实交易'
   });
 }));

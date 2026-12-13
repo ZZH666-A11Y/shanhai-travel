@@ -30,6 +30,7 @@ CREATE TABLE `users` (
   `role`          ENUM('user','admin') NOT NULL DEFAULT 'user',
   `status`        ENUM('active','banned') NOT NULL DEFAULT 'active',
   `last_login_at` DATETIME     DEFAULT NULL,
+  `settings`      JSON         DEFAULT NULL COMMENT '通知偏好等个人设置',
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -204,6 +205,7 @@ CREATE TABLE `guides` (
   `days`           VARCHAR(30) DEFAULT NULL,
   `read_count`     INT NOT NULL DEFAULT 0,
   `like_count`     INT NOT NULL DEFAULT 0,
+  `featured`       TINYINT(1) NOT NULL DEFAULT 0 COMMENT '首页/列表推荐位（与点赞数无关）',
   `status`         ENUM('published','hidden') NOT NULL DEFAULT 'published',
   `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -228,7 +230,10 @@ CREATE TABLE `posts` (
   `cover_image`    VARCHAR(255) DEFAULT NULL,
   `images`         TEXT COMMENT 'JSON 数组，上传的图片路径',
   `status`         ENUM('draft','published','hidden') NOT NULL DEFAULT 'published',
+  `visibility`     ENUM('public','followers','private') NOT NULL DEFAULT 'public' COMMENT '谁可以看到',
+  `comments_enabled` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否允许评论',
   `views`          INT NOT NULL DEFAULT 0,
+  `likes`          INT NOT NULL DEFAULT 0 COMMENT '点赞数（post_likes 落库后同步）',
   `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -274,6 +279,48 @@ CREATE TABLE `favorites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏';
 
 -- -------------------------------------------------------------
+-- 12b. guide_likes / follows  攻略点赞与关注（Beta 回归 A4/A5 相关）
+-- -------------------------------------------------------------
+DROP TABLE IF EXISTS `guide_likes`;
+CREATE TABLE `guide_likes` (
+  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id`    INT UNSIGNED NOT NULL,
+  `guide_id`   INT UNSIGNED NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_guide_like` (`user_id`,`guide_id`),
+  KEY `idx_guide_like_guide` (`guide_id`),
+  CONSTRAINT `fk_glike_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_glike_guide` FOREIGN KEY (`guide_id`) REFERENCES `guides` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='攻略点赞';
+
+DROP TABLE IF EXISTS `follows`;
+CREATE TABLE `follows` (
+  `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `follower_id` INT UNSIGNED NOT NULL,
+  `author_id`   INT UNSIGNED NOT NULL,
+  `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_follow` (`follower_id`,`author_id`),
+  KEY `idx_follow_author` (`author_id`),
+  CONSTRAINT `fk_follow_follower` FOREIGN KEY (`follower_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_follow_author` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='关注作者';
+
+DROP TABLE IF EXISTS `post_likes`;
+CREATE TABLE `post_likes` (
+  `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id`    INT UNSIGNED NOT NULL,
+  `post_id`    INT UNSIGNED NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_post_like` (`user_id`,`post_id`),
+  KEY `idx_post_like_post` (`post_id`),
+  CONSTRAINT `fk_plike_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_plike_post` FOREIGN KEY (`post_id`) REFERENCES `posts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游记点赞';
+
+-- -------------------------------------------------------------
 -- 13. orders  订单（支付为模拟流程，不产生真实交易）
 -- -------------------------------------------------------------
 DROP TABLE IF EXISTS `orders`;
@@ -301,7 +348,8 @@ CREATE TABLE `orders` (
   KEY `idx_order_user` (`user_id`),
   KEY `idx_order_status` (`status`),
   KEY `idx_order_created` (`created_at`),
-  CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+  CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_order_dest` FOREIGN KEY (`destination_id`) REFERENCES `destinations` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单（模拟支付）';
 
 DROP TABLE IF EXISTS `order_items`;
@@ -309,6 +357,7 @@ CREATE TABLE `order_items` (
   `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `order_id`    INT UNSIGNED NOT NULL,
   `item_type`   VARCHAR(20) NOT NULL COMMENT 'package / room / ticket / addon',
+  `item_id`     INT UNSIGNED DEFAULT NULL COMMENT '对应 packages / hotel_rooms / tickets / addons 的主键，用于服务端核价与库存回滚',
   `item_name`   VARCHAR(120) NOT NULL,
   `unit_price`  DECIMAL(10,2) NOT NULL DEFAULT 0,
   `quantity`    INT NOT NULL DEFAULT 1,

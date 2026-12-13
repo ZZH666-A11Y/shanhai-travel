@@ -1,5 +1,5 @@
 /* =========================================================================
- * ShanHai-Travel Ver4.0 · 前端公共 API 客户端
+ * ShanHai-Travel Ver5.1 · 前端公共 API 客户端
  * 所有页面都先加载本文件，再加载 js/site.js（页面通用交互），最后加载各自页面脚本。
  * ========================================================================= */
 (function (global) {
@@ -11,22 +11,28 @@
   /* ---------------------------- 会话存储 ---------------------------- */
 
   var session = {
-    token: function () {
-      try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+    _read: function (key) {
+      try { return localStorage.getItem(key) || sessionStorage.getItem(key) || ''; } catch (e) { return ''; }
     },
+    token: function () { return session._read(TOKEN_KEY); },
     user: function () {
-      try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; }
+      try { return JSON.parse(session._read(USER_KEY) || 'null'); } catch (e) { return null; }
     },
-    save: function (token, user) {
+    /** remember=false 时只写入 sessionStorage，关闭标签页即失效（缺陷 U62） */
+    save: function (token, user, remember) {
       try {
-        if (token) localStorage.setItem(TOKEN_KEY, token);
-        if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+        var store = remember === false ? sessionStorage : localStorage;
+        var other = remember === false ? localStorage : sessionStorage;
+        if (token) { store.setItem(TOKEN_KEY, token); other.removeItem(TOKEN_KEY); }
+        if (user) { store.setItem(USER_KEY, JSON.stringify(user)); other.removeItem(USER_KEY); }
       } catch (e) { /* 隐私模式下忽略 */ }
     },
     clear: function () {
       try {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
         // 清掉 Ver3.0 遗留的演示态键，避免与新登录态混淆
         localStorage.removeItem('sh_role');
         sessionStorage.removeItem('sh_demo_role');
@@ -157,12 +163,13 @@
   var API = {
     register: function (payload) { return request('/auth/register', { method: 'POST', body: payload, auth: false }); },
     /* 两种调用方式都支持：login(user, pass) 与 login({username, password}) */
-    login: function (username, password) {
+    login: function (username, password, remember) {
       var body = (username && typeof username === 'object')
         ? { username: username.username || username.account || username.email, password: username.password }
         : { username: username, password: password };
+      var persist = (username && typeof username === 'object') ? username.remember : remember;
       return request('/auth/login', { method: 'POST', body: body, auth: false })
-        .then(function (data) { session.save(data.token, data.user); return data; });
+        .then(function (data) { session.save(data.token, data.user, persist); return data; });
     },
     me: function () { return request('/auth/me'); },
     updateMe: function (payload) { return request('/auth/me', { method: 'PUT', body: payload }); },
@@ -174,7 +181,7 @@
     /** 用服务器返回的最新用户信息刷新本地缓存 */
     refresh: function () {
       if (!session.token()) return Promise.resolve(null);
-      return API.me().then(function (user) { session.save(null, user); return user; })
+      return API.me().then(function (user) { session.save(null, user, session._read(TOKEN_KEY) ? localStorage.getItem(TOKEN_KEY) === session._read(TOKEN_KEY) : true); return user; })
         .catch(function () { return null; });
     },
 
@@ -185,6 +192,11 @@
     guides: function (params) { return request('/guides', { query: params }); },
     guide: function (id) { return request('/guides/' + id); },
     commentGuide: function (id, payload) { return request('/guides/' + id + '/comments', { method: 'POST', body: payload }); },
+    likeGuide: function (id) { return request('/guides/' + id + '/like', { method: 'POST' }); },
+    followAuthor: function (id) { return request('/authors/' + id + '/follow', { method: 'POST' }); },
+    deleteComment: function (id) { return request('/comments/' + id, { method: 'DELETE' }); },
+    settings: function () { return request('/me/settings'); },
+    saveSettings: function (payload) { return request('/me/settings', { method: 'PUT', body: payload }); },
     catalog: function () { return request('/catalog', { auth: false }); },
     aiPlan: function (payload) { return request('/ai/plan', { method: 'POST', body: payload }); },
 
@@ -194,6 +206,8 @@
     updatePost: function (id, payload) { return request('/posts/' + id, { method: 'PUT', body: payload }); },
     deletePost: function (id) { return request('/posts/' + id, { method: 'DELETE' }); },
     commentPost: function (id, payload) { return request('/posts/' + id + '/comments', { method: 'POST', body: payload }); },
+    likePost: function (id) { return request('/posts/' + id + '/like', { method: 'POST' }); },
+    request: request,
 
     favorites: function (type) { return request('/favorites', { query: { type: type } }); },
     toggleFavorite: function (targetType, targetId) {
@@ -209,9 +223,9 @@
     myComments: function () { return request('/me/comments'); },
 
     adminOverview: function () { return request('/admin/overview'); },
-    adminUsers: function (q) { return request('/admin/users', { query: { q: q } }); },
+    adminUsers: function (q, page) { return request('/admin/users', { query: { q: q, page: page } }); },
     adminUpdateUser: function (id, payload) { return request('/admin/users/' + id, { method: 'PUT', body: payload }); },
-    adminDestinations: function () { return request('/admin/destinations'); },
+    adminDestinations: function (page, q) { return request('/admin/destinations', { query: { page: page, q: q } }); },
     adminCreateDestination: function (payload) { return request('/admin/destinations', { method: 'POST', body: payload }); },
     adminUpdateDestination: function (id, payload) { return request('/admin/destinations/' + id, { method: 'PUT', body: payload }); },
     adminDeleteDestination: function (id) { return request('/admin/destinations/' + id, { method: 'DELETE' }); },

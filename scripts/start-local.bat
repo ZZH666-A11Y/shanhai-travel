@@ -1,7 +1,7 @@
-@echo off
+﻿@echo off
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
-title ShanHai-Travel Ver4.0 - local launcher
+title ShanHai-Travel Ver5.1 - local launcher
 
 REM %~dp0 is this file's own folder (…\scripts\). The project root is its parent.
 pushd "%~dp0.."
@@ -10,7 +10,7 @@ popd
 cd /d "%ROOT%"
 
 echo ==========================================================
-echo   ShanHai Travel Ver4.0  ^|  local one-click launcher
+echo   ShanHai Travel Ver5.1  ^|  local one-click launcher
 echo   root: %ROOT%
 echo ==========================================================
 echo.
@@ -48,11 +48,11 @@ if errorlevel 1 (
 REM ---------------------------------------------------------------
 REM 2. backend\.env
 REM ---------------------------------------------------------------
-if not exist "%ROOT%backend\.env" (
-  echo [2/4] backend\.env not found, copying from .env.example ...
-  copy /y "%ROOT%backend\.env.example" "%ROOT%backend\.env" >nul
-) else (
-  echo [2/4] backend\.env exists. OK
+echo [2/5] Preparing backend\.env (JWT_SECRET / DB_PASSWORD) ...
+"%NODE%" "%ROOT%scripts\ensure-env.js"
+if errorlevel 1 (
+  echo [ERROR] backend\.env preparation failed.
+  pause & exit /b 1
 )
 
 REM ---------------------------------------------------------------
@@ -68,13 +68,29 @@ if not exist "%ROOT%backend\node_modules\express" (
 )
 
 REM ---------------------------------------------------------------
-REM 4. database + server
+REM 4. database account
 REM ---------------------------------------------------------------
-echo [4/4] Checking database tables ...
+echo [4/5] Preparing database account ...
+"%NODE%" "%ROOT%scripts\bootstrap-db.js"
+if errorlevel 1 (
+  echo [ERROR] Database account setup failed. Fix the message above and run again.
+  pause & exit /b 1
+)
+
+REM ---------------------------------------------------------------
+REM 5. database + server
+REM ---------------------------------------------------------------
+echo [5/5] Checking database tables ...
 "%NODE%" "%ROOT%scripts\check-db.js"
 if errorlevel 1 (
   echo       Tables missing, initialising database ...
   "%NODE%" "%ROOT%scripts\init-db.js"
+)
+echo       Aligning database structure (safe to repeat) ...
+"%NODE%" "%ROOT%scripts\migrate-db.js"
+if errorlevel 1 (
+  echo [ERROR] Database structure alignment failed. See the message above.
+  pause & exit /b 1
 )
 
 REM --- port 3000 already taken? (a second copy of the server cannot bind) ---

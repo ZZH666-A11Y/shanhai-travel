@@ -1,0 +1,56 @@
+山海行 ShanHai Travel Ver5.1 · 本地运行说明
+================================================
+
+一、你需要的环境（只需这两样）
+1. Node.js 18 或更高版本：https://nodejs.org/  （安装时一路下一步即可）
+2. MySQL 8（Windows 安装后服务名通常是 MySQL80；macOS 可用 brew install mysql）
+
+说明：项目依赖不随包分发，第一次运行需要联网 npm install（约 30 MB）。
+      如果你拿到的是带 node_modules 的版本，脚本会自动跳过安装。
+
+二、Windows 启动（推荐）
+1. 解压整个文件夹，不要只把 bat 拖出来（脚本要读同目录的 backend/frontend）。
+2. 双击根目录「启动山海行-Windows.bat」。
+3. 脚本依次做这些事：
+   - 检查 Node.js；
+   - 确认 MySQL 服务在跑（Windows 上没跑会尝试启动 MySQL80）；
+   - 首次运行提示输入 MySQL root 密码，用来自动创建 shanhai_travel 库和 shanhai 账号
+     （输入时屏幕显示字符是正常的；root 没设密码就直接回车）；
+   - 生成 backend\.env（已存在则不动）；
+   - 缺 node_modules 才执行 npm install；
+   - 执行数据库结构校准（scripts\migrate-db.js，补老库缺的列，可反复跑）；
+   - 库是空的才导入演示数据（scripts\init-db.js）。
+4. 看到 Starting server 后，浏览器会自动打开 http://localhost:3000/
+5. 关闭那个黑色命令行窗口，网站就停止。
+
+三、手动启动（想自己控制时用）
+   cd backend
+   npm install
+   copy .env.example .env         （macOS/Linux：cp .env.example .env）
+   node ..\scripts\migrate-db.js  （补列，第一次必跑；可反复跑）
+   node ..\scripts\init-db.js     （只在空库时执行：建表 + 演示数据）
+   node src\app.js                （http://localhost:3000/）
+   想改端口：改 backend\.env 里的 PORT。
+
+四、演示账号
+普通用户：linxiaoman / 123456
+管理员：  admin / admin123
+其他用户：liuruizhi、zhangzexin、zhaozihan、hezhihua、alan、yezi，密码均为 123456
+
+五、常见问题
+- 提示 Node.js not found：装 Node 18+ 后重新打开命令行，或重启电脑。
+- 提示 root 登录失败：确认 MySQL 服务已启动；Windows 在「服务」里启动 MySQL80。
+- 页面能开但数据全空 / 接口 500 且日志有 Unknown column：
+  老库缺列，在项目根目录执行 node scripts\migrate-db.js，然后重启服务。
+- 3000 端口被占用：关掉占用程序，或改 backend\.env 里的 PORT，再访问对应端口。
+  若 3000 上已经是本系统在跑，脚本会直接复用，不会报错。
+- 想重新导入演示数据（会清空所有表）：node scripts\init-db.js
+- 数据库连接信息在 backend\.env，默认：
+  DB_HOST=127.0.0.1  DB_PORT=3306
+  DB_USER=shanhai    DB_PASSWORD=Shanhai666
+  DB_NAME=shanhai_travel
+
+六、重要说明
+这是完整的前后端项目，数据写入本机 MySQL，不是在浏览器里模拟的假数据。
+所有支付均为模拟支付，不会产生真实扣款。
+本地走 HTTP:3000；服务器上是 HTTPS:8003（server.cjs + 自签名证书），部署方式见 docs\DEPLOY.md。

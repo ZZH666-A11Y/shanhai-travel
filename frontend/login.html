@@ -98,10 +98,10 @@
 </div>
 <div class="mt-4 flex items-start gap-2 rounded-[16px] border border-coral/30 bg-[#F8EAE4] px-4 py-3 text-[9px] leading-5 text-ink/60"><iconify-icon class="mt-0.5 text-[15px] text-coral" icon="mdi:login-variant"></iconify-icon><span id="loginReturnHint">游客无需注册即可浏览全部公开内容，仅在预订、收藏、评分、评论、发布游记时需要登录。</span></div>
 <form action="profile.html" class="mt-6 space-y-4" id="loginForm" method="get" novalidate>
-<label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">用户名或邮箱</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:account-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="username" id="loginAccount" name="username" placeholder="请输入用户名或邮箱" required="" type="text" value="linxiaoman"></div></label>
-<label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">密码</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:lock-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="current-password" id="loginPassword" name="password" placeholder="请输入密码" required="" type="password" value="123456"><button aria-label="显示密码" class="text-ink/30 transition hover:text-pine" data-password-toggle="loginPassword" type="button"><iconify-icon class="text-[17px]" icon="mdi:eye-outline"></iconify-icon></button></div></label>
+<label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">用户名或邮箱</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:account-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="username" id="loginAccount" name="username" placeholder="请输入用户名或邮箱" required="" type="text"></div></label>
+<label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">密码</span><div class="flex h-12 items-center gap-2 rounded-xl border border-line bg-white px-4 transition focus-within:border-pine"><iconify-icon class="text-[17px] text-ink/30" icon="mdi:lock-outline"></iconify-icon><input class="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-ink/25" autocomplete="current-password" id="loginPassword" name="password" placeholder="请输入密码" required="" type="password"><button aria-label="显示密码" class="text-ink/30 transition hover:text-pine" data-password-toggle="loginPassword" type="button"><iconify-icon class="text-[17px]" icon="mdi:eye-outline"></iconify-icon></button></div></label>
 <div class="flex items-center justify-between text-[9px]">
-<label class="flex cursor-pointer items-center gap-2 text-ink/45"><input checked="" class="h-3 w-3 accent-[#0E5A52]" type="checkbox">记住我</label>
+<label class="flex cursor-pointer items-center gap-2 text-ink/45"><input checked="" class="h-3 w-3 accent-[#0E5A52]" id="rememberMe" type="checkbox">记住我</label>
 <button class="font-medium text-pine hover:text-coral" onclick="showToast('本地部署版未接入邮件服务，请联系管理员重置密码','warn')" type="button">忘记密码？</button>
 </div>
 <button class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-pine text-[11px] font-semibold text-cream shadow-card transition hover:bg-ink" type="submit">登录并继续 <iconify-icon class="text-[17px]" icon="mdi:arrow-right"></iconify-icon></button>
@@ -111,9 +111,9 @@
 <button class="flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-[9px] font-medium text-ink/55 transition hover:border-pine hover:text-pine" onclick="showToast('微信授权登录暂未接入，请使用用户名密码登录','warn')" type="button"><iconify-icon class="text-[18px] text-[#2DAE3C]" icon="mdi:wechat"></iconify-icon>微信登录</button>
 <button class="flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-[9px] font-medium text-ink/55 transition hover:border-pine hover:text-pine" id="guestEnter" type="button"><iconify-icon class="text-[18px] text-pine" icon="mdi:compass-outline"></iconify-icon>以游客身份浏览</button>
 </div>
-<div class="mt-4 flex flex-wrap items-center gap-2 text-[8px] text-ink/45"><span class="font-semibold text-ink/60">演示账号：</span><span class="rounded-full bg-sand px-2 py-1">游客（未登录，可浏览全部公开内容）</span><button class="rounded-full bg-[#E7F0E8] px-2 py-1 text-pine transition hover:bg-pine hover:text-cream" data-demo-account="linxiaoman" type="button">普通用户 linxiaoman / 123456</button><button class="rounded-full border border-pine/30 px-2 py-1 text-pine transition hover:bg-[#E7F0E8]" data-demo-account="admin" id="adminDemo" type="button">管理员 admin / admin123</button></div>
+<div class="mt-4 rounded-[14px] border border-line bg-white px-3 py-2.5 text-[8px] leading-5 text-ink/45"><span class="font-semibold text-ink/60">账号说明：</span>演示账号与初始密码请查看项目 README 或联系管理员，页面不再预填任何账号密码。</div>
 <div class="mt-3 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-white px-3 py-2.5 text-[8px] text-ink/50"><span class="font-semibold text-ink/60">当前身份：</span><span class="rounded-full bg-sand px-2 py-1" id="sessionRoleLabel">游客（未登录）</span><span class="ml-auto text-ink/30">管理员登录后自动进入管理后台</span></div>
-<div class="mt-5 rounded-xl bg-sand px-4 py-3 text-[8px] leading-5 text-ink/40"><span class="font-semibold text-ink/60">登录说明：</span>账号密码校验由本地 Node 服务 + MySQL 完成，登录状态保存在浏览器（7 天有效）。点上方「演示账号」可一键填入。</div>
+<div class="mt-5 rounded-xl bg-sand px-4 py-3 text-[8px] leading-5 text-ink/40"><span class="font-semibold text-ink/60">登录说明：</span>账号密码校验由本地 Node 服务 + MySQL 完成，勾选「记住我」时登录状态保存在本机 7 天；不勾选则关闭浏览器即失效。</div>
 </div>
 <div class="auth-panel hidden" id="auth-register">
 <div class="mt-8">
@@ -252,7 +252,7 @@
         busy = true;
         const unlock = lockButton(loginForm, '登录中…');
         try {
-          const data = await SH.API.login({ username, password });
+          const data = await SH.API.login({ username, password, remember: document.getElementById('rememberMe').checked });
           finish(data.token, data.user, '登录成功，正在进入');
         } catch (err) {
           showToast(err.message, 'error');

@@ -1,5 +1,7 @@
 # Sprint Essay — ShanHai-Travel Ver 4.0: an Eight-Day Sprint from Static Prototype to a Persistent Web Application
 
+> Historical sprint record. The test figures below describe the reported 2026-11 execution. See [the final audit](final-audit.md) for current evidence.
+
 > **Project:** ShanHai-Travel (山海行, an online travel platform) · **Team:** GOAT_666
 > **Sprint:** eight days, 2026-11-21 → 2026-11-28 · **Scope:** 120 story points, 35 issues
 > **Course objective covered:** CO3 — apply an engineering process to a real, incrementally delivered system
@@ -310,7 +312,7 @@ grading: **刘睿智 35 / 赵子涵 34 / 张泽新 17 / 何智铧 14**, summing 
 8.0.46: with grant tables skipped the server refuses to open a TCP listener at all
 (`[ERROR] [MY-010131] TCP/IP, --shared-memory, or --named-pipe should be configured on NT OS`), and
 `--skip-networking=0` is parsed as *enabling* skip-networking. The route that worked was a temporary server
-started with `--init-file` whose single statement is `ALTER USER 'root'@'localhost' IDENTIFIED BY '…';`,
+started with `--init-file` whose single statement is `ALTER USER 'root'@'localhost' IDENTIFIED BY '<MYSQL_ROOT_PASSWORD>';`,
 followed by `mysqladmin shutdown` and a normal service restart. A related trap: the init-file fails silently
 per statement, so a statement that references a component that is not installed is skipped and every later
 statement never runs — which looked exactly like "the password was not changed".

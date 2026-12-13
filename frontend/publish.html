@@ -74,7 +74,8 @@
 <div class="min-w-0 space-y-5">
 <section class="overflow-hidden rounded-[28px] border border-line bg-cream">
 <div class="relative h-[280px] bg-[#8FA69A] sm:h-[340px]">
-<img alt="Cover image of rice fields and mountains in Dali" class="h-full w-full object-cover" id="coverImage" src="assets/img/generated_images_2026-10-29_3f8351023827413cb8394c99b14819c4.jpg">
+<img alt="游记封面预览" class="hidden h-full w-full object-cover" id="coverImage" src="">
+<div class="grid h-full w-full place-items-center bg-[#D9D2C2] text-[10px] text-ink/35" id="coverPlaceholder"><span class="flex items-center gap-2"><iconify-icon class="text-[22px]" icon="mdi:image-plus"></iconify-icon>上传一张封面图（不上传则使用默认版式）</span></div>
 <div class="absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/5 to-transparent"></div>
 <div class="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-ink/30 px-3 py-1.5 text-[8px] text-white backdrop-blur"><iconify-icon icon="mdi:image-outline"></iconify-icon>封面图 · 建议 16:9</div>
 <div class="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
@@ -154,10 +155,9 @@
 <div class="rounded-[24px] border border-line bg-cream p-5">
 <h2 class="text-[11px] font-semibold">发布设置</h2>
 <div class="mt-4 space-y-3">
-<label class="block"><span class="mb-1.5 block text-[8px] font-medium text-ink/45">谁可以看到</span><select class="h-9 w-full cursor-pointer rounded-lg border border-line bg-white px-3 text-[9px] outline-none focus:border-pine"><option>所有人</option><option>仅关注我的旅人</option><option>仅自己可见</option></select></label>
-<label class="block"><span class="mb-1.5 block text-[8px] font-medium text-ink/45">评论权限</span><select class="h-9 w-full cursor-pointer rounded-lg border border-line bg-white px-3 text-[9px] outline-none focus:border-pine"><option>所有旅人可评论</option><option>仅关注我的旅人可评论</option><option>关闭评论</option></select></label>
-<label class="flex items-center justify-between gap-4 border-t border-line pt-3 text-[9px] text-ink/50"><span><strong class="block text-[10px] font-semibold text-ink">声明原创</strong><span class="mt-0.5 block text-[8px] text-ink/35">保护你的文字与照片</span></span><input checked="" class="h-3.5 w-3.5 accent-[#0E5A52]" type="checkbox"></label>
-<label class="flex items-center justify-between gap-4 text-[9px] text-ink/50"><span><strong class="block text-[10px] font-semibold text-ink">允许转载</strong><span class="mt-0.5 block text-[8px] text-ink/35">注明作者与出处即可</span></span><input class="h-3.5 w-3.5 accent-[#0E5A52]" type="checkbox"></label>
+<label class="block"><span class="mb-1.5 block text-[8px] font-medium text-ink/45">谁可以看到</span><select class="h-9 w-full cursor-pointer rounded-lg border border-line bg-white px-3 text-[9px] outline-none focus:border-pine" id="visibilitySelect"><option value="public">所有人</option><option value="followers">仅关注我的旅人</option><option value="private">仅自己可见</option></select></label>
+<label class="block"><span class="mb-1.5 block text-[8px] font-medium text-ink/45">评论权限</span><select class="h-9 w-full cursor-pointer rounded-lg border border-line bg-white px-3 text-[9px] outline-none focus:border-pine" id="commentPolicy"><option value="open">所有旅人可评论</option><option value="closed">关闭评论</option></select></label>
+<p class="border-t border-line pt-3 text-[8px] leading-5 text-ink/35">原创声明与转载协议属于版权中心功能，当前版本暂未接入，不会在发布时悄悄忽略你的选择。</p>
 </div>
 </div>
 <div class="rounded-[24px] bg-pine p-5 text-cream">
@@ -194,7 +194,7 @@
 <div><p class="font-display text-[21px] font-semibold text-pine">0</p><p class="mt-1 text-[8px] text-ink/35">收藏</p></div>
 <div><p class="font-display text-[21px] font-semibold text-pine">0</p><p class="mt-1 text-[8px] text-ink/35">留言</p></div>
 </div>
-<div class="mt-5 flex gap-2"><button class="h-11 flex-1 rounded-full border border-ink/15 text-[10px] font-semibold text-ink/55" onclick="closePublishModal()" type="button">继续编辑</button><a class="flex h-11 flex-1 items-center justify-center rounded-full bg-pine text-[10px] font-semibold text-cream" href="guide-detail.html" id="modalViewLink">查看发布效果</a></div>
+<div class="mt-5 flex gap-2"><button class="h-11 flex-1 rounded-full border border-ink/15 text-[10px] font-semibold text-ink/55" onclick="closePublishModal()" type="button">继续编辑</button><a class="flex h-11 flex-1 items-center justify-center rounded-full bg-pine text-[10px] font-semibold text-cream" href="post-detail.html" id="modalViewLink">查看发布效果</a></div>
 <a class="mt-3 inline-flex items-center gap-1 text-[8px] text-ink/35 hover:text-pine" href="profile.html">前往个人中心管理我的游记 <iconify-icon icon="mdi:arrow-right"></iconify-icon></a>
 </div>
 </div>
@@ -203,7 +203,7 @@
 <div class="mx-auto grid max-w-[1240px] gap-10 px-6 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
 <div><a class="flex items-center gap-3 text-cream" href="home.html"><span class="grid h-10 w-10 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span><span class="font-display text-[22px] font-bold tracking-[0.16em]">山海行</span></a><p class="mt-4 max-w-[260px] text-[11px] leading-6 text-cream/50">把目的地灵感、当地人攻略、特色住宿与门票体验，放进同一趟旅程。</p></div>
 <div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">开始旅行</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="destinations.html">目的地灵感</a><a class="hover:text-sun" href="guides.html">攻略与游记</a><a class="hover:text-sun" href="booking.html">住宿门票预订</a><a class="hover:text-sun" href="publish.html">发布旅行记录</a></div></div>
-<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="profile.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="login.html">账号与安全</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="favorites.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="login.html">账号与安全</a></div></div>
 <div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行管家</h3><p class="mt-4 text-[11px] leading-6 text-cream/50">每天 08:00 - 20:00<br>400-820-2026</p><p class="mt-4 text-[10px] leading-5 text-cream/30">愿你每一次出发，<br>都抵达心里的那处山海。</p></div>
 </div>
 <div class="border-t border-white/10"><div class="mx-auto flex max-w-[1240px] flex-col gap-2 px-6 py-5 text-[9px] tracking-wide text-cream/30 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 山海行旅行 · Shanhai Travel. 本站为产品原型演示。</p><p class="flex gap-5"><a class="hover:text-cream/60" href="home.html">隐私说明</a><a class="hover:text-cream/60" href="home.html">服务条款</a><span>浙ICP备 2026001288 号</span></p></div></div>

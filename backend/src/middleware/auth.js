@@ -4,9 +4,13 @@ const config = require('../config');
 const db = require('../db');
 const { ApiError } = require('../utils/http');
 
+function credentialVersion(hash) {
+  return require('crypto').createHmac('sha256', config.jwtSecret).update(hash).digest('hex');
+}
+
 function sign(user) {
   return jwt.sign(
-    { id: user.id, username: user.username, role: user.role },
+    { id: user.id, username: user.username, role: user.role, version: credentialVersion(user.password_hash) },
     config.jwtSecret,
     { expiresIn: config.jwtExpires }
   );
@@ -27,10 +31,13 @@ async function optionalAuth(req, _res, next) {
     try {
       const payload = jwt.verify(token, config.jwtSecret);
       const row = await db.queryOne(
-        'SELECT id, username, display_name, avatar, role, status FROM users WHERE id = ?',
+        'SELECT id, username, display_name, avatar, role, status, password_hash FROM users WHERE id = ?',
         [payload.id]
       );
-      if (row && row.status === 'active') req.user = row;
+      if (row && row.status === 'active' && payload.version === credentialVersion(row.password_hash)) {
+        delete row.password_hash;
+        req.user = row;
+      }
     } catch (_) { /* 过期或伪造的 token 按未登录处理 */ }
   }
   next();

@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style id="mb-code-iframe-style">
+  html, body { margin: 0; width: 100%; min-height: 100%; }
+  html { --uiWidth: 100% !important; --uiHeight: 100% !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+</style>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>游记详情 · 山海行</title>
+<meta content="山海行旅人游记详情：真实行程、照片与评论。" name="description">
+<script src="js/tailwindcss.js"></script>
+<script src="js/iconify-icon.min.js"></script>
+<script src="js/mdi-icons.js"></script>
+<script src="js/api.js"></script>
+<script src="js/site.js"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { sand: '#F6F2E9', cream: '#FFFCF6', ink: '#12312E', pine: '#0E5A52', moss: '#6F8F7C', coral: '#E9663F', sun: '#F0C264', line: '#E4DDCF' },
+          fontFamily: {
+            display: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 24px 70px -36px rgba(18,49,46,.4)',
+            card: '0 14px 34px -24px rgba(18,49,46,.28)'
+          }
+        }
+      }
+    };
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-sand font-sans text-ink antialiased">
+<div class="bg-ink text-[11px] tracking-wide text-cream/70">
+<div class="mx-auto flex h-9 max-w-[1240px] items-center justify-between px-6">
+<p class="flex items-center gap-2"><iconify-icon class="text-[14px] text-sun" icon="mdi:compass-rose"></iconify-icon>山海行 · 把假期过成故事</p>
+<div class="flex items-center gap-6"><span class="hidden items-center gap-1.5 sm:flex"><iconify-icon class="text-[13px]" icon="mdi:headset"></iconify-icon>400-820-2026</span><a class="transition hover:text-sun" href="profile.html">订单中心</a><a class="transition hover:text-sun" data-session-login="" href="login.html">登录 / 注册</a></div>
+</div>
+</div>
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-sand/95 backdrop-blur-md">
+<div class="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6">
+<a aria-label="山海行首页" class="flex items-center gap-3" href="home.html">
+<span class="grid h-10 w-10 place-items-center rounded-full bg-pine text-cream"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span>
+<span class="flex flex-col"><span class="font-display text-[22px] font-bold leading-none tracking-[0.16em]">山海行</span><span class="mt-1 text-[8px] font-medium uppercase tracking-[0.3em] text-ink/45">Shanhai Travel</span></span>
+</a>
+<nav class="-mx-1 hidden items-center gap-1 text-[14px] font-medium text-ink/60 lg:flex">
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="home.html">首页</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="destinations.html">目的地</a>
+<a class="relative inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-coral" href="guides.html">攻略游记</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="booking.html">预订服务</a>
+<a class="inline-flex h-full min-h-[44px] items-center px-3 py-3 transition hover:text-ink" href="profile.html">我的行程</a>
+</nav>
+<div class="flex items-center gap-3">
+<a aria-label="搜索游记" class="hidden h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/65 transition hover:border-pine hover:text-pine md:grid" href="guides.html"><iconify-icon class="text-[20px]" icon="mdi:magnify"></iconify-icon></a>
+<a class="hidden h-10 items-center rounded-full border border-ink/20 px-5 text-[13px] font-semibold transition hover:border-pine hover:text-pine sm:flex" data-session-login="" href="login.html">登录</a>
+<a class="flex h-10 items-center gap-2 rounded-full bg-coral px-5 text-[13px] font-semibold text-white shadow-card transition hover:bg-[#d95732]" href="publish.html"><iconify-icon class="text-[17px]" icon="mdi:pencil-plus-outline"></iconify-icon>分享游记</a>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-[900px] px-6 py-10">
+<article class="overflow-hidden rounded-[28px] border border-line bg-cream shadow-card">
+<div class="h-[300px] w-full bg-[#95AA9A] sm:h-[380px]"><img alt="" class="h-full w-full object-cover" id="postCover" src="assets/img/generated_images_2026-10-29_225aee989620461b9336962495501b20.jpg"></div>
+<div class="p-6 sm:p-9">
+<div class="flex flex-wrap items-center gap-2 text-[9px] text-ink/40">
+<span class="rounded-full bg-[#E7F0E8] px-3 py-1 font-semibold text-pine" id="postStatus">游记</span>
+<a class="rounded-full border border-ink/10 px-3 py-1 transition hover:border-pine hover:text-pine" href="destinations.html" id="postDest">目的地</a>
+<span id="postDate">—</span>
+<span class="flex items-center gap-1"><iconify-icon icon="mdi:eye-outline"></iconify-icon><span id="postViews">0</span> 次阅读</span>
+</div>
+<h1 class="mt-4 font-display text-[32px] font-semibold leading-tight sm:text-[40px]" id="postTitle">正在加载游记…</h1>
+<div class="mt-4 flex items-center gap-3 border-b border-line pb-5">
+<div class="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-sand text-pine"><span id="postAuthorInitial">山</span></div>
+<div><p class="text-[10px] font-semibold" id="postAuthor">旅人</p><p class="text-[8px] text-ink/35" id="postAuthorMeta">山海行社区</p></div>
+<button class="ml-auto flex h-9 items-center gap-1.5 rounded-full border border-ink/15 px-4 text-[9px] font-semibold text-ink/60 transition hover:border-coral hover:text-coral" id="postLikeButton" type="button"><iconify-icon icon="mdi:heart-outline"></iconify-icon><span id="postLikes">0</span> 人喜欢</button>
+</div>
+<div class="mt-6 space-y-5 break-words text-[13px] leading-8 text-ink/65 [overflow-wrap:anywhere]" id="postBody"></div>
+<div class="mt-6 flex flex-wrap gap-2" id="postTags"></div>
+</div>
+</article>
+
+<section class="mt-8 rounded-[26px] border border-line bg-cream p-6 sm:p-8">
+<div class="flex items-center justify-between"><h2 class="font-display text-[22px] font-semibold">旅人留言</h2><span class="text-[9px] text-ink/35" id="commentCount">0 条</span></div>
+<form class="mt-4 hidden gap-3" id="commentForm">
+<textarea class="min-h-[88px] w-full rounded-xl border border-line bg-white p-3 text-[11px] outline-none focus:border-pine" id="commentInput" maxlength="500" placeholder="说点什么，给作者一点回声…"></textarea>
+<div class="flex items-center justify-between"><span class="text-[8px] text-ink/30">请友善交流，评论会公开显示</span><button class="h-9 rounded-full bg-pine px-5 text-[9px] font-semibold text-cream" type="submit">发表评论</button></div>
+</form>
+<p class="mt-4 rounded-xl bg-sand px-4 py-3 text-[9px] text-ink/45" id="commentLoginHint">登录后可以发表评论。</p>
+<div class="mt-5 space-y-4" id="commentList"></div>
+</section>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+<a class="flex h-10 items-center gap-2 rounded-full border border-ink/15 px-5 text-[10px] font-semibold text-ink/60 transition hover:border-pine hover:text-pine" href="guides.html"><iconify-icon icon="mdi:arrow-left"></iconify-icon>返回攻略游记</a>
+<a class="flex h-10 items-center gap-2 rounded-full bg-coral px-5 text-[10px] font-semibold text-white" href="publish.html">我也要写 <iconify-icon icon="mdi:pencil-plus-outline"></iconify-icon></a>
+</div>
+</main>
+<footer class="mt-8 bg-ink text-cream">
+<div class="mx-auto flex max-w-[1240px] flex-col gap-2 px-6 py-6 text-[9px] tracking-wide text-cream/30 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 山海行旅行 · Shanhai Travel. 本站为产品原型演示。</p><p class="flex gap-5"><a class="hover:text-cream/60" href="home.html">隐私说明</a><a class="hover:text-cream/60" href="home.html">服务条款</a><span>浙ICP备 2026001288 号</span></p></div>
+</footer>
+
+<script>
+(function () {
+  var SH = window.SH;
+  if (!SH || !SH.API) return;
+  var postId = Number(SH.query('id'));
+  var post = null;
+  var liked = false;
+  var user = SH.session.user();
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return SH.esc(v); }
+
+  function paragraphs(content) {
+    var text = String(content || '').replace(/<[^>]+>/g, '\n').replace(/\r\n/g, '\n');
+    return text.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+
+  function renderBody(content) {
+    var parts = paragraphs(content);
+    $('postBody').innerHTML = parts.length
+      ? parts.map(function (text, index) {
+          return '<p class="' + (index === 0 ? 'font-display text-[19px] leading-[1.9] text-ink/80' : '') + '">' + esc(text).replace(/\n/g, '<br>') + '</p>';
+        }).join('')
+      : '<p class="text-ink/40">这篇游记还没有正文。</p>';
+  }
+
+  function renderComments(items) {
+    var host = $('commentList');
+    $('commentCount').textContent = items.length + ' 条';
+    if (!items.length) {
+      host.innerHTML = '<p class="rounded-xl border border-dashed border-ink/15 p-5 text-center text-[9px] text-ink/35">还没有留言，来做第一个。</p>';
+      return;
+    }
+    host.innerHTML = items.map(function (c) {
+      var mine = user && Number(c.user_id) === Number(user.id);
+      return '<div class="rounded-[16px] border border-line bg-white p-4">' +
+        '<div class="flex items-center gap-2"><span class="grid h-7 w-7 place-items-center rounded-full bg-sand text-[11px] text-pine">' + esc((c.display_name || '旅').slice(0, 1)) + '</span>' +
+        '<span class="text-[10px] font-semibold">' + esc(c.display_name || '旅人') + '</span>' +
+        '<span class="text-[8px] text-ink/30">' + SH.fmtDate(c.created_at) + '</span>' +
+        (mine ? '<button class="ml-auto text-[8px] text-ink/30 transition hover:text-coral" data-del-comment="' + c.id + '" type="button">删除</button>' : '') +
+        '</div><p class="mt-2 text-[11px] leading-6 text-ink/60">' + esc(c.content) + '</p></div>';
+    }).join('');
+    host.querySelectorAll('[data-del-comment]').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        if (!window.confirm('删除这条评论？')) return;
+        try { await SH.API.deleteComment(button.dataset.delComment); SH.toast('评论已删除'); load(); }
+        catch (err) { SH.toast(err.message, 'error'); }
+      });
+    });
+  }
+
+  async function load() {
+    try {
+      post = await SH.API.post(postId);
+      document.title = post.title + ' · 山海行';
+      $('postTitle').textContent = post.title;
+      $('postStatus').textContent = post.status === 'draft' ? '草稿' : '游记';
+      $('postDate').textContent = SH.fmtDate(post.created_at);
+      $('postViews').textContent = post.views || 0;
+      $('postLikes').textContent = post.likes || 0;
+      var authorName = post.author_name || post.display_name || '旅人';
+      $('postAuthor').textContent = authorName;
+      $('postAuthorInitial').textContent = authorName.slice(0, 1);
+      $('postAuthorMeta').textContent = [post.destination_name, post.days ? post.days + ' 天' : ''].filter(Boolean).join(' · ') || '山海行社区';
+      if (post.cover_image) $('postCover').src = SH.img(post.cover_image);
+      if (post.destination_id) {
+        var dest = $('postDest');
+        dest.textContent = post.destination_name || '目的地';
+        dest.href = 'destination-detail.html?id=' + post.destination_id;
+      }
+      renderBody(post.content);
+      var tags = post.tags ? String(post.tags).split(/[,，、;；\s]+/).filter(Boolean) : [];
+      $('postTags').innerHTML = tags.map(function (t) { return '<span class="rounded-full bg-sand px-2.5 py-1 text-[8px] text-ink/45">#' + esc(t) + '</span>'; }).join('');
+      liked = Boolean(post.liked);
+      $('postLikeButton').classList.toggle('border-coral', liked);
+      $('postLikeButton').classList.toggle('text-coral', liked);
+      renderComments(post.comments || []);
+
+      if (SH.isLogged()) {
+        $('commentForm').classList.remove('hidden');
+        $('commentForm').classList.add('grid');
+        $('commentLoginHint').classList.add('hidden');
+      }
+    } catch (err) {
+      $('postTitle').textContent = '这篇游记不存在或已删除';
+      SH.toast(err.message, 'error');
+    }
+  }
+
+  var likeButton = $('postLikeButton');
+  if (likeButton) {
+    likeButton.addEventListener('click', async function () {
+      if (!SH.isLogged()) { SH.requireLogin('post-detail.html?id=' + postId); return; }
+      try {
+        var data = await SH.API.likePost(postId);
+        liked = data.liked;
+        $('postLikes').textContent = data.likes;
+        likeButton.classList.toggle('border-coral', liked);
+        likeButton.classList.toggle('text-coral', liked);
+        SH.toast(liked ? '已点赞' : '已取消点赞');
+      } catch (err) { SH.toast(err.message, 'error'); }
+    });
+  }
+
+  var form = $('commentForm');
+  if (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!SH.isLogged()) { SH.requireLogin('post-detail.html?id=' + postId); return; }
+      var input = $('commentInput');
+      var content = (input.value || '').trim();
+      if (content.length < 2) { SH.toast('评论至少 2 个字', 'warn'); return; }
+      try {
+        await SH.API.commentPost(postId, { content: content });
+        input.value = '';
+        SH.toast('评论已发布');
+        load();
+      } catch (err) { SH.toast(err.message, 'error'); }
+    });
+  }
+
+  if (!postId) {
+    $('postTitle').textContent = '缺少游记编号';
+    $('postBody').innerHTML = '<p class="text-ink/40">链接里没有 id 参数，请从「我的游记」或「收藏」进入。</p>';
+    return;
+  }
+  load();
+})();
+</script>
+</body></html>

@@ -1,7 +1,9 @@
-# 部署指南 · ShanHai-Travel Ver4.0
+# 部署指南 · ShanHai-Travel Ver5.1
 
 > 三种部署形态：本机一键启动（当前验收方式）、局域网其他人访问、云服务器公网访问。
 > 项目只用 Node.js + MySQL，没有 Redis / 消息队列 / 对象存储等外部依赖，所以部署很轻。
+>
+> **先读 §0.1**：线上那台 ECS 是定制部署（systemd + HTTPS 8003 + 独立 MySQL 3307 + `current` 软链），和下面 §3 的“从零装一台新机器”不是一回事。Ver5.1 升级现有服务器请按 §0.1 的步骤走。
 
 ---
 
@@ -9,25 +11,73 @@
 
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
-| Node.js | ≥ 18（实测 26.13.1） | 只用标准库 + 7 个 npm 包，不需要构建步骤 |
+| Node.js | ≥ 18（实测 26.13.1） | 只用标准库 + 8 个 npm 包，不需要构建步骤 |
 | MySQL | ≥ 5.7（实测 8.0.46） | 字符集 utf8mb4，时区 +08:00 |
 | 浏览器 | Chrome / Edge 最新版 | 用了 `conic-gradient`、`backdrop-filter`，老 IE 不支持 |
+
+### 0.1 线上服务器现状（2026-12-13 实测）
+
+| 项 | 值 |
+| --- | --- |
+| 主机 | `118.31.246.176`（阿里云 ECS，Ubuntu 24.04，2C2G，杭州） |
+| 登录 | `ssh -i ~/.ssh/collab2_ecs collab2@118.31.246.176`（私钥在 `C:\Users\<你>\.ssh\collab2_ecs`） |
+| 代码目录 | `/opt/shanhai-travel/`，其中 `current` 是软链，指向某个 `release*` 目录 |
+| 运行时 | `/opt/shanhai-travel/runtime/node/bin/node`（自带绿色 Node） |
+| 应用入口 | `/opt/shanhai-travel/server.cjs` → `https.createServer` + `app`，监听 **8003** |
+| 配置 | `/etc/shanhai-travel/app.env`（`EnvironmentFile`，权限 root 只读） |
+| TLS | `/etc/shanhai-travel/server.key` + `server.pem`（自签名，CN=118.31.246.176，2026-11-28 ~ 2027-02-26） |
+| 服务 | `shanhai-travel.service`（User=shanhai-web）、`shanhai-travel-db.service`（User=shanhai-db） |
+| 数据库 | 独立 mysqld，**端口 3307**，socket `/run/shanhai-travel-db/mysql.sock`，datadir `/var/lib/shanhai-travel/mysql` |
+| 上传目录 | `/var/lib/shanhai-travel/uploads`（`ReadWritePaths`） |
+| 备份 | `/var/lib/shanhai-travel/backups/daily`（database.sql.gz、uploads.tar.gz、SHA256SUMS） |
+| 运维命令 | `sudo shanhai {start\|stop\|restart\|status\|log} {travel\|travel-db}`；`shanhai list` |
+| 访问 | **`https://118.31.246.176:8003/`**（自签名证书，浏览器提示“不安全”→ 继续访问） |
+
+> 端口别混：8001 是 ContactHub、8000 是 Calculator，山海行是 **8003**。
+
+**Ver5.1 升级现有服务器的步骤**（不覆盖旧目录，可回滚）：
+
+```bash
+# 1. 上传新 release（本地执行）
+scp -i ~/.ssh/collab2_ecs -r ShanHai-Travel-Ver5.1/shanhai-travel collab2@118.31.246.176:/tmp/release-5.1
+
+# 2. 服务器上：落到 /opt 并装依赖（无外网就提前打包 node_modules）
+sudo mv /tmp/release-5.1 /opt/shanhai-travel/release-5.1
+sudo chown -R shanhai-web:shanhai-web /opt/shanhai-travel/release-5.1
+cd /opt/shanhai-travel/release-5.1/backend && sudo -u shanhai-web npm ci --omit=dev
+
+# 3. 配置（沿用线上 app.env，只确认这几项）
+#    DB_PORT=3307  DB_USER=shanhai  JWT_SECRET=<≥32 位随机串>
+
+# 4. 数据库结构校准（老库必跑，幂等）
+cd /opt/shanhai-travel/release-5.1
+sudo -u shanhai-web /opt/shanhai-travel/runtime/node/bin/node scripts/migrate-db.js
+
+# 5. 切软链 + 重启（可回滚：把 current 指回旧 release）
+sudo ln -sfn /opt/shanhai-travel/release-5.1 /opt/shanhai-travel/current
+sudo shanhai restart travel
+sudo shanhai log travel        # 看日志
+
+# 6. 验收
+curl -k https://127.0.0.1:8003/api/health
+```
 
 ---
 
 ## 1. 本机一键启动（Windows）
 
 ```bat
-:: 双击运行，或在该目录下执行
+:: 双击根目录的「启动山海行-Windows.bat」，等价于：
 scripts\start-local.bat
 ```
 
-脚本会依次做四件事：
+脚本会依次做五件事：
 
-1. 检查 `MySQL80` 服务，没启动就 `net start MySQL80`；
-2. 检查 `backend\.env`，没有就从 `.env.example` 复制一份；
+1. 检查 Node.js 与 `MySQL80` 服务，没启动就 `net start MySQL80`；
+2. 检查 `backend\.env`，没有就生成（`ensure-env.js`，含随机 JWT_SECRET）；
 3. 检查 `backend\node_modules`，没有就 `npm install`；
-4. 用 `scripts\check-db.js` 检查 17 张表，缺表就自动跑 `scripts\init-db.js` 建库灌初始数据，然后启动 `backend\src\app.js` 并打开浏览器。
+4. 跑 `scripts\migrate-db.js` 做结构校准（补老库缺列，幂等）；
+5. 用 `scripts\check-db.js` 检查表，缺表才跑 `scripts\init-db.js` 建库灌初始数据，然后启动 `backend\src\app.js` 并打开浏览器。
 
 启动后地址：<http://localhost:3000/>
 
@@ -42,7 +92,7 @@ scripts\start-local.bat
 ### 手动启动（排查问题用）
 
 ```powershell
-cd ShanHai-Travel-Ver4.0\backend
+cd ShanHai-Travel-Ver5.1\backend
 node src\app.js                  # 前台运行，Ctrl+C 停止
 # 或后台常驻
 Start-Process -WindowStyle Hidden node -ArgumentList 'src\app.js'
@@ -51,7 +101,7 @@ Start-Process -WindowStyle Hidden node -ArgumentList 'src\app.js'
 ### 只重建数据库
 
 ```powershell
-cd ShanHai-Travel-Ver4.0
+cd ShanHai-Travel-Ver5.1
 node scripts\init-db.js          # 建表 + 灌初始数据 + 生成近 30 天访问日志
 node scripts\init-db.js --schema # 只建表，不灌数据（清空数据时用）
 ```
@@ -74,7 +124,9 @@ New-NetFirewallRule -DisplayName "ShanHai 3000" -Direction Inbound -Protocol TCP
 
 ---
 
-## 3. 云服务器部署（阿里云 / 腾讯云 / 华为云）
+## 3. 从零装一台新服务器（阿里云 / 腾讯云 / 华为云）
+
+> 只在新机器上用。**现有线上机器不要按这节做**（它已经是 §0.1 的定制部署）。
 
 以 Ubuntu 22.04 + 1 核 2G 为例，全程约 15 分钟。
 
@@ -99,7 +151,7 @@ sudo mysql -e "GRANT ALL PRIVILEGES ON shanhai_travel.* TO 'shanhai'@'localhost'
 
 ```bash
 # 本地执行：只传源码，不传 node_modules
-scp -r ShanHai-Travel-Ver4.0 user@你的服务器IP:/opt/shanhai
+scp -r ShanHai-Travel-Ver5.1 user@你的服务器IP:/opt/shanhai
 ```
 
 或者直接 `git clone`（见 README 的仓库地址）。**注意 `frontend\assets\img` 有 75 张图片（约 60MB）**，scp 慢的话可以只传代码、图片用 OSS/CDN 而改 `cover_image` 前缀——但当前版本是本地静态资源，整目录传即可。
@@ -217,6 +269,8 @@ mysql -u shanhai -p shanhai_travel < shanhai_travel_2026-11-22.sql
 | --- | --- | --- |
 | `EADDRINUSE :::3000` | 3000 端口被占用（旧进程没退） | `netstat -ano \| findstr :3000` 找到 PID，`taskkill /PID <pid> /F`；或改 `.env` 的 `PORT` |
 | 页面能开，但列表全空 | 后端没起来 / 数据库没数据 | 浏览器 F12 看 `/api/*` 是否 502；跑 `node scripts\check-db.js` |
+| 接口 500，日志 `ER_BAD_FIELD_ERROR: Unknown column ...` | 老库缺列（4.0 时期的表结构） | 跑 `node scripts\migrate-db.js` 补列后重启 |
+| 登录后一会儿就被踢下线 | 改过密码/状态或换了 `JWT_SECRET`（令牌绑定密码摘要） | 重新登录即可 |
 | 启动报 `[db] ER_ACCESS_DENIED_ERROR` | `backend\.env` 里的密码不对 | 检查 MySQL `shanhai` 账号口令，或重建账号 |
 | 启动报 `ER_NOT_SUPPORTED_AUTH_MODE` | MySQL 账号是 `caching_sha2_password` 且 mysql2 版本旧 | `ALTER USER 'shanhai'@'localhost' IDENTIFIED WITH mysql_native_password BY '...';` |
 | 中文全是问号 | 连接字符集不对 | `.env` 无须配，`src\config.js` 已固定 `charset: utf8mb4`；确认建库时用了 utf8mb4 |
@@ -230,7 +284,7 @@ mysql -u shanhai -p shanhai_travel < shanhai_travel_2026-11-22.sql
 - [ ] `JWT_SECRET` 已改成随机 32 字节；
 - [ ] MySQL `root` 不可远程登录，应用只用 `shanhai` 账号且只授权 `shanhai_travel.*`；
 - [ ] `.env` 不在版本库里（`.gitignore` 已排除）；
-- [ ] 安全组只开 80/443，3306 与 3000 不对公网开放；
-- [ ] 已开 HTTPS；
+- [ ] 安全组只开所需端口（本项目线上只开 22 与 8003），3306 与 3000 不对公网开放；
+- [ ] 已开 HTTPS（线上是自带证书 8003；`server.cjs` 只加载 `server.key/server.pem`，证书过期要及时换）；
 - [ ] 支付相关接口依旧只有 `pending → paid → cancelled/refunded` 的状态流转，**没有任何真实支付网关调用**；
 - [ ] 定期 `mysqldump` 备份（建议 crontab 每天 3:00）。

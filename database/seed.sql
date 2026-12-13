@@ -166,7 +166,9 @@ INSERT INTO `hotels` (`id`,`name`,`city`,`level`,`rating`,`price`,`cover_image`,
 (4,'篁岭晒秋客栈','婺源','特色客栈',4.8,368.00,'assets/img/generated_images_2026-10-29_a9c743dd65a14eff9a4bfbe614eb3119.jpg','山景,含早,晒秋景观','就在晒秋观景台旁，推开窗就是晒匾'),
 (5,'胡同四合院酒店','北京','精品酒店',4.6,788.00,'assets/img/generated_images_2026-10-29_e7c29214c2f74b159bd7c8cabb83b033.jpg','胡同,庭院,近地铁','两进四合院，院里有棵百年枣树'),
 (6,'遇龙河畔小屋','阳朔','精品民宿',4.9,458.00,'assets/img/generated_images_2026-10-29_e5ec365bdd3947d49d888c61c3a6f4dd.jpg','河景,田园,可骑行','推门就是稻田和遇龙河，免费借自行车'),
-(7,'天府老城公寓','成都','公寓酒店',4.7,398.00,'assets/img/generated_images_2026-10-29_2471680a9c854f29b3a075022683eaa4.jpg','近宽窄巷子,厨房,长住优惠','老城里的整层公寓，适合住一周');
+(7,'天府老城公寓','成都','公寓酒店',4.7,398.00,'assets/img/generated_images_2026-10-29_2471680a9c854f29b3a075022683eaa4.jpg','近宽窄巷子,厨房,长住优惠','老城里的整层公寓，适合住一周'),
+(8,'禾木河畔木屋','阿勒泰','精品民宿',4.8,598.00,'assets/img/generated_images_2026-10-29_d7327673191f46d08f7bfbb85ffe4fa1.jpg','河景,含早,观星','禾木村口的原木小屋，清晨能看见河谷起雾'),
+(9,'扎尕那石城客栈','甘南','特色客栈',4.7,428.00,'assets/img/generated_images_2026-10-29_335d1b2d158d49e08be5a4044ba4f521.jpg','山景,含早,可停车','推窗就是石城与草场，晚上有篝火');
 
 INSERT INTO `hotel_rooms` (`hotel_id`,`name`,`price`,`capacity`,`breakfast`,`stock`) VALUES
 (1,'湖景大床房',688.00,2,1,12),
@@ -182,7 +184,11 @@ INSERT INTO `hotel_rooms` (`hotel_id`,`name`,`price`,`capacity`,`breakfast`,`sto
 (6,'河景大床房',458.00,2,1,10),
 (6,'稻田双床房',428.00,2,0,10),
 (7,'一居室公寓',398.00,2,0,15),
-(7,'两居室家庭房',598.00,4,0,8);
+(7,'两居室家庭房',598.00,4,0,8),
+(8,'河景木屋大床房',598.00,2,1,8),
+(8,'家庭木屋套房',898.00,4,1,4),
+(9,'石城景观房',428.00,2,1,9),
+(9,'草场双床房',388.00,2,0,10);
 
 -- ------------------------- addons -------------------------
 INSERT INTO `addons` (`id`,`name`,`price`,`unit`,`description`) VALUES
@@ -225,6 +231,9 @@ INSERT INTO `guides` (`id`,`author_id`,`title`,`guide_type`,`destination_id`,`ex
  '银杏、红墙、胡同里的咖啡，北平的秋天短得像一场意外。',
  '北京最好的季节是秋天，但秋天很短。\n\n十一月初的某个周三，我请了一天假。早上去了五塔寺，两棵六百年的银杏，叶子落了一半，地上是金色的。人不多，只有几个画速写的老先生。\n\n中午在胡同里吃了碗炸酱面。下午去了趟地坛，史铁生写过的那个园子。银杏大道上全是拍照的人，但往里走两百米就安静了。\n\n傍晚在雍和宫附近的一家咖啡馆坐到天黑。窗外是灰墙和红灯笼，屋里放着很轻的爵士。\n\n北京的好，是要慢慢走才看得见的。',
  'assets/img/generated_images_2026-10-29_e7c29214c2f74b159bd7c8cabb83b033.jpg','1 天',2043,167);
+
+-- 首页/列表推荐位（与点赞数无关，避免“设为推荐”把 like_count 当计数器）
+UPDATE `guides` SET `featured` = 1 WHERE `id` IN (1, 3);
 
 -- ------------------------- posts -------------------------
 INSERT INTO `posts` (`id`,`user_id`,`title`,`content`,`destination_id`,`tags`,`cover_image`,`images`,`status`,`views`,`created_at`) VALUES
@@ -288,8 +297,8 @@ INSERT INTO `order_items` (`order_id`,`item_type`,`item_name`,`unit_price`,`quan
 
 -- ------------------------- notices -------------------------
 INSERT INTO `notices` (`title`,`content`,`level`) VALUES
-('Ver4.0 已上线','本版本接入 MySQL 数据库与 Node 后端服务，登录、发帖、收藏、预订与后台管理的数据都会持久保存。','info'),
-('支付为模拟流程','全站所有金额相关操作均为演示用的模拟支付，不会产生任何真实扣款。','warn');
+('支付为模拟流程','全站所有金额相关操作均为演示用的模拟支付，不会产生任何真实扣款。','warn'),
+('Ver5.1 已上线','修复 62 条缺陷并移植服务器版安全加固，数据持久保存在 MySQL。','info');
 
 -- align auto-increment values
 ALTER TABLE `users` AUTO_INCREMENT = 20;

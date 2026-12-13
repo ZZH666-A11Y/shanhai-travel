@@ -65,7 +65,7 @@
 </div>
 <div class="mt-7 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
 <div><p class="text-[10px] font-semibold uppercase tracking-[0.26em] text-coral">安心预订</p><h1 class="mt-2 font-display text-[38px] font-semibold">把这段旅程，确认下来</h1><p class="mt-2 text-[11px] text-ink/45">提交订单后，旅行管家将在 30 分钟内确认房态与接机信息。</p></div>
-<div class="flex items-center gap-4 text-[9px] text-ink/35"><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:lock-outline"></iconify-icon>加密支付</span><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-check-outline"></iconify-icon>免费取消</span><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:headset"></iconify-icon>管家服务</span></div>
+<div class="flex items-center gap-4 text-[9px] text-ink/35"><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:lock-outline"></iconify-icon>加密支付</span><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-check-outline"></iconify-icon>阶梯退款</span><span class="flex items-center gap-1.5"><iconify-icon class="text-[14px] text-pine" icon="mdi:headset"></iconify-icon>管家服务</span></div>
 </div>
 <div class="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px]">
 <div class="min-w-0">
@@ -94,14 +94,14 @@
 </div>
 <div class="p-5">
 <div class="grid gap-4 sm:grid-cols-2">
-<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-start"></iconify-icon>入住日期</span><input class="booking-date h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" type="date" value="2026-11-07"></label>
-<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-end"></iconify-icon>退房日期</span><input class="booking-date h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" type="date" value="2026-11-09"></label>
-<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:account-group-outline"></iconify-icon>出行人数</span><select class="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" id="guestSelect"><option value="1">1 位成人</option><option selected="" value="2">2 位成人</option><option value="3">3 位成人</option><option value="4">4 位成人</option></select></label>
-<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:bed-outline"></iconify-icon>房间数量</span><select class="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine"><option>1 间</option><option>2 间</option></select></label>
+<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-start"></iconify-icon>入住日期</span><input class="booking-date h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" type="date" min=""></label>
+<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-end"></iconify-icon>退房日期</span><input class="booking-date h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" type="date" min=""></label>
+<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:account-group-outline"></iconify-icon>出行人数</span><select class="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" id="guestSelect"><option value="1">1 位成人</option><option value="2" selected="">2 位成人</option><option value="3">3 位成人</option><option value="4">4 位成人</option><option value="5">5 位成人</option><option value="6">6 位成人</option><option value="7">7 位成人</option><option value="8">8 位成人</option></select></label>
+<label><span class="mb-2 flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:bed-outline"></iconify-icon>房间数量</span><select class="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" id="roomCountSelect"><option value="1">1 间</option><option value="2">2 间</option><option value="3">3 间</option><option value="4">4 间</option><option value="5">5 间</option></select></label>
 </div>
 <div class="mt-5 rounded-[18px] border border-line bg-[#FBF8F1] p-4">
-<div class="flex flex-wrap items-center justify-between gap-2"><p class="flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:ticket-confirmation-outline"></iconify-icon>景点门票</p><a class="text-[9px] font-semibold text-coral hover:text-pine" href="destination-detail.html">查看票种与退款规则 <iconify-icon class="align-[-2px]" icon="mdi:arrow-right"></iconify-icon></a></div>
-<p class="mt-1 text-[8px] leading-4 text-ink/40">套餐已含苍山感通索道单程票，可按需加购其他景点门票；未使用门票入园前 72 小时可申请退款。</p>
+<div class="flex flex-wrap items-center justify-between gap-2"><p class="flex items-center gap-1.5 text-[10px] font-semibold"><iconify-icon class="text-[14px] text-pine" icon="mdi:ticket-confirmation-outline"></iconify-icon>景点门票</p><a class="text-[9px] font-semibold text-coral hover:text-pine" href="destination-detail.html" id="ticketRuleLink">查看票种与退款规则 <iconify-icon class="align-[-2px]" icon="mdi:arrow-right"></iconify-icon></a></div>
+<p class="mt-1 text-[8px] leading-4 text-ink/40">门票按人数计价，可在下方勾选并调整张数；未使用门票入园前 72 小时可申请退款（各地规则以详情页为准）。</p>
 <div class="mt-3 grid gap-2 sm:grid-cols-3" id="ticketGrid"></div>
 </div>
 </div>
@@ -140,7 +140,7 @@
 <div class="mt-4 grid gap-3 sm:grid-cols-3" id="addonGrid"></div>
 </div>
 <div class="mt-5 flex flex-col items-center justify-between gap-4 rounded-[22px] border border-line bg-[#EFE9DC] px-5 py-4 sm:flex-row">
-<p class="flex items-center gap-2 text-[9px] text-ink/45"><iconify-icon class="text-[18px] text-pine" icon="mdi:shield-check-outline"></iconify-icon>出发前 72 小时可免费取消，过期取消收取首晚房费。</p>
+<p class="flex items-center gap-2 text-[9px] text-ink/45"><iconify-icon class="text-[18px] text-pine" icon="mdi:shield-check-outline"></iconify-icon>按右侧阶梯规则试算：距出发 ≥3 天退 100%，1–2 天退 50%，出发当天不退。</p>
 <button class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-pine px-7 text-[11px] font-semibold text-cream transition hover:bg-ink sm:w-auto" id="nextStepButton" type="button">下一步：填写信息 <iconify-icon icon="mdi:arrow-right"></iconify-icon></button>
 </div>
 </div></div></section>
@@ -148,10 +148,10 @@
 <form class="rounded-[26px] border border-line bg-cream p-5 sm:p-6" id="travelerForm">
 <div class="flex items-start justify-between gap-4 border-b border-line pb-4"><div><h2 class="font-display text-[23px] font-semibold">出行人信息</h2><p class="mt-1 text-[9px] text-ink/40">请填写与证件一致的信息，用于预订与接机确认。</p></div><span class="flex items-center gap-1 text-[8px] text-pine"><iconify-icon icon="mdi:lock-outline"></iconify-icon>信息已加密</span></div>
 <div class="mt-5 grid gap-4 sm:grid-cols-2">
-<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">姓名 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerName" placeholder="请输入真实姓名" required="" type="text"></label>
-<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">手机号码 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerPhone" pattern="[0-9]{11}" placeholder="用于接收预订通知" required="" type="tel"></label>
+<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">姓名 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerName" minlength="2" maxlength="30" placeholder="请输入真实姓名" required="" type="text"></label>
+<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">手机号码 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerPhone" pattern="1[3-9][0-9]{9}" placeholder="用于接收预订通知" required="" type="tel"></label>
 <label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">证件类型</span><select class="h-11 w-full cursor-pointer rounded-xl border border-line bg-white px-3 text-[11px] outline-none focus:border-pine" id="travelerIdType"><option>居民身份证</option><option>护照</option><option>港澳通行证</option></select></label>
-<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">证件号码 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerId" placeholder="请输入证件号码" required="" type="text"></label>
+<label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">证件号码 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerId" pattern="[0-9]{17}[0-9Xx]" maxlength="18" placeholder="18 位身份证号" required="" type="text"></label>
 <label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">电子邮箱 <em class="not-italic text-coral">*</em></span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerEmail" placeholder="接收电子行程单" required="" type="email"></label>
 <label><span class="mb-1.5 block text-[9px] font-semibold text-ink/50">紧急联系人电话</span><input class="h-11 w-full rounded-xl border border-line bg-white px-3 text-[11px] outline-none transition focus:border-pine" id="travelerEmergency" placeholder="选填" type="tel"></label>
 </div>
@@ -234,7 +234,6 @@
 </div>
 <div class="mt-4 flex items-center gap-2 rounded-xl bg-[#E7F0E8] px-3 py-2.5 text-[8px] leading-4 text-pine"><iconify-icon class="text-[15px]" icon="mdi:tag-outline"></iconify-icon><span id="discountHint">早鸟优惠按出发日期自动计算</span></div>
 <div class="mt-3 rounded-xl bg-sand px-3 py-2.5 text-[8px] leading-4 text-ink/45"><p class="font-semibold text-ink/70">模拟预订</p><p class="mt-1">不接入第三方支付 · 无线下核销 · 无真实资金流转 · 虚拟库存</p></div>
-<div class="mt-3 rounded-xl bg-sand px-3 py-2.5 text-[8px] leading-4 text-ink/45"><p class="font-semibold text-ink/70">模拟预订</p><p class="mt-1">不接入第三方支付 · 无线下核销 · 无真实资金流转 · 虚拟库存</p></div>
 </div>
 </div>
 <div class="mt-4 rounded-[20px] border border-line bg-cream p-4">
@@ -274,7 +273,7 @@
 <div class="mx-auto grid max-w-[1240px] gap-10 px-6 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
 <div><a class="flex items-center gap-3 text-cream" href="home.html"><span class="grid h-10 w-10 place-items-center rounded-full bg-cream text-pine"><iconify-icon class="text-[23px]" icon="mdi:terrain"></iconify-icon></span><span class="font-display text-[22px] font-bold tracking-[0.16em]">山海行</span></a><p class="mt-4 max-w-[260px] text-[11px] leading-6 text-cream/50">把目的地灵感、当地人攻略、特色住宿与门票体验，放进同一趟旅程。</p></div>
 <div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">开始旅行</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="destinations.html">目的地灵感</a><a class="hover:text-sun" href="guides.html">攻略与游记</a><a class="hover:text-sun" href="booking.html">住宿门票预订</a><a class="hover:text-sun" href="publish.html">发布旅行记录</a></div></div>
-<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="profile.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="login.html">账号与安全</a></div></div>
+<div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行服务</h3><div class="mt-4 flex flex-col gap-3 text-[11px] text-cream/50"><a class="hover:text-sun" href="profile.html">我的订单</a><a class="hover:text-sun" href="favorites.html">收藏与心愿单</a><a class="hover:text-sun" href="booking.html">退改规则</a><a class="hover:text-sun" href="login.html">账号与安全</a></div></div>
 <div><h3 class="text-[11px] font-semibold tracking-[0.2em] text-cream/80">旅行管家</h3><p class="mt-4 text-[11px] leading-6 text-cream/50">每天 08:00 - 20:00<br>400-820-2026</p><p class="mt-4 text-[10px] leading-5 text-cream/30">愿你每一次出发，<br>都抵达心里的那处山海。</p></div>
 </div>
 <div class="border-t border-white/10"><div class="mx-auto flex max-w-[1240px] flex-col gap-2 px-6 py-5 text-[9px] tracking-wide text-cream/30 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 山海行旅行 · Shanhai Travel. 本站为产品原型演示。</p><p class="flex gap-5"><a class="hover:text-cream/60" href="home.html">隐私说明</a><a class="hover:text-cream/60" href="home.html">服务条款</a><span>浙ICP备 2026001288 号</span></p></div></div>

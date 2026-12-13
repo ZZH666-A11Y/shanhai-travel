@@ -185,11 +185,11 @@
 <div class="mt-5 grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr]">
 <div class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
 <h2 class="font-display text-[20px] font-semibold">内容与评论健康度</h2>
-<p class="mt-1 text-[9px] text-ink/40">敏感词过滤规则命中情况</p>
+<p class="mt-1 text-[9px] text-ink/40">按攻略与游记的发布状态统计，随所选时间范围更新</p>
 <div class="mt-4 grid grid-cols-3 gap-3 text-center">
-<div class="rounded-[16px] bg-sand/70 p-3"><p class="font-display text-[22px] font-semibold text-pine">1,284</p><p class="mt-1 text-[8px] text-ink/40">待审评论</p></div>
-<div class="rounded-[16px] bg-[#F8EAE4] p-3"><p class="font-display text-[22px] font-semibold text-coral">37</p><p class="mt-1 text-[8px] text-ink/40">敏感词命中</p></div>
-<div class="rounded-[16px] bg-[#E7F0E8] p-3"><p class="font-display text-[22px] font-semibold text-pine">96.2%</p><p class="mt-1 text-[8px] text-ink/40">自动通过率</p></div>
+<div class="rounded-[16px] bg-sand/70 p-3"><p class="font-display text-[22px] font-semibold text-pine" id="healthTotal">—</p><p class="mt-1 text-[8px] text-ink/40">内容总数</p></div>
+<div class="rounded-[16px] bg-[#F8EAE4] p-3"><p class="font-display text-[22px] font-semibold text-coral" id="healthHidden">—</p><p class="mt-1 text-[8px] text-ink/40">已隐藏</p></div>
+<div class="rounded-[16px] bg-[#E7F0E8] p-3"><p class="font-display text-[22px] font-semibold text-pine" id="healthRate">—</p><p class="mt-1 text-[8px] text-ink/40">可见通过率</p></div>
 </div>
 </div>
 <a class="group flex flex-col justify-between rounded-[26px] border border-line bg-cream p-5 transition hover:-translate-y-1 hover:shadow-card sm:p-6" href="destinations.html">
@@ -216,8 +216,8 @@
       'use strict';
       if (!window.SH) return;
       var SH = window.SH;
-      // 看板数据接口 /api/insights/overview 本身是公开的（无鉴权），这里是统计页而非后台管理页，
-      // 因此不做登录拦截；原页面里的 admin 角色判断是纯前端演示代码，已移除。
+      // /api/insights/overview 已由后端 requireAdmin 保护（U53），前端不再自行判断角色；
+      // 未登录或非管理员会收到 401/403，由 SH.API 统一跳登录。
 
       var REGION_LABEL = { southwest: '西南', east: '华东', south: '华南', northwest: '西北', north: '华北' };
       var CATEGORY_LABEL = { nature: '自然山水', culture: '人文古城', island: '海岛度假', outdoor: '户外徒步', town: '古镇村落' };
@@ -279,24 +279,21 @@
         var viewBase = Math.max(1, maxViews);
         var orderBase = Math.max(1, maxOrders);
 
-        var bars = series.map(function (day) {
-          var views = num(day.views);
-          var orders = num(day.orders);
-          var viewHeight = views > 0 ? Math.max(2, Math.round((views / viewBase) * 100)) : 0;
-          var orderHeight = orders > 0 ? Math.max(2, Math.round((orders / orderBase) * 100)) : 0;
-          var tip = day.date + ' · 访问 ' + views.toLocaleString('zh-CN') + ' · 订单 ' + orders + ' · 金额 ' + SH.money(num(day.amount));
-          return '<div class="flex h-full min-w-0 flex-1 items-end justify-center gap-[2px]" title="' + SH.escapeAttr(tip) + '">'
-            + '<span class="w-1/2 max-w-[16px] rounded-t bg-pine/85" style="height:' + viewHeight + '%"></span>'
-            + '<span class="w-1/2 max-w-[16px] rounded-t bg-coral/85" style="height:' + orderHeight + '%"></span>'
-            + '</div>';
-        }).join('');
+        /* U56：访问量与订单量量级不同，拆成上下两张单轴图，各自标注最大值，不再同网格归一化 */
+        function barsFor(key, base, color) {
+          return series.map(function (day) {
+            var value = num(day[key]);
+            var height = value > 0 ? Math.max(2, Math.round((value / base) * 100)) : 0;
+            var tip = day.date + ' · ' + (key === 'views' ? '访问 ' + value.toLocaleString('zh-CN') : '订单 ' + value + ' 单 · ' + SH.money(num(day.amount)));
+            return '<span class="min-w-0 flex-1 rounded-t" style="height:' + height + '%;background:' + color + '" title="' + SH.escapeAttr(tip) + '"></span>';
+          }).join('');
+        }
 
-        chartHost.innerHTML = '<div class="relative h-[220px] w-full">'
-          + '<div class="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-line"></div>'
-          + '<div class="pointer-events-none absolute inset-x-0 top-1/4 border-t border-dashed border-line"></div>'
-          + '<div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line"></div>'
-          + '<div class="pointer-events-none absolute inset-x-0 top-3/4 border-t border-dashed border-line"></div>'
-          + '<div class="relative flex h-full items-end gap-[1px]">' + bars + '</div>'
+        chartHost.innerHTML = '<div class="space-y-3">'
+          + '<div><div class="mb-1 flex items-center justify-between text-[8px] text-ink/40"><span>每日访问量</span><span>峰值 ' + maxViews.toLocaleString('zh-CN') + '</span></div>'
+          + '<div class="flex h-[86px] w-full items-end gap-[1px] rounded-lg bg-sand/40 px-1">' + barsFor('views', viewBase, '#0E5A52') + '</div></div>'
+          + '<div><div class="mb-1 flex items-center justify-between text-[8px] text-ink/40"><span>每日门票订单量</span><span>峰值 ' + maxOrders + ' 单</span></div>'
+          + '<div class="flex h-[86px] w-full items-end gap-[1px] rounded-lg bg-sand/40 px-1">' + barsFor('orders', orderBase, '#E9663F') + '</div></div>'
           + '</div>';
 
         var step = Math.max(1, Math.ceil(series.length / 7));
@@ -307,8 +304,8 @@
             + SH.esc(String(day.date).slice(5)) + '</span>';
         }).join('') + '</div>';
 
-        caption.textContent = '近 ' + range + ' 天 · 每日景点访问量与门票订单量'
-          + (maxViews === 0 ? '（访问量暂无埋点数据）' : '（两色柱各自归一化，悬停看实数）');
+        caption.textContent = '近 ' + range + ' 天 · 访问量与门票订单量分开展示'
+          + (maxViews === 0 ? '（访问量暂无埋点数据）' : '（每张图独立坐标，悬停看实数）');
       }
 
       function renderDonut(category) {
@@ -382,6 +379,14 @@
         }).join('') || '<p class="text-ink/35">暂无订单数据</p>';
       }
 
+      function renderHealth(health) {
+        var h = health || {};
+        var set = function (id, text) { var node = document.getElementById(id); if (node) node.textContent = text; };
+        set('healthTotal', Number(h.total || 0).toLocaleString('zh-CN'));
+        set('healthHidden', Number(h.hidden || 0).toLocaleString('zh-CN'));
+        set('healthRate', (Number(h.passRate) || 0).toFixed(1) + '%');
+      }
+
       function renderAll(data) {
         var range = num(data.range) || state.range;
         if (noteText) noteText.textContent = data.note || '金额均为模拟交易统计。';
@@ -389,6 +394,7 @@
           var now = new Date();
           updatedAt.textContent = '数据更新至 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日';
         }
+        renderHealth(data.contentHealth || {});
         renderTotals(data.totals || {}, range);
         renderTrend(data.series || [], range);
         renderDonut(data.category || []);

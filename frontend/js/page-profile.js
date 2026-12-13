@@ -98,7 +98,9 @@
     var isDest = item.target_type === 'destination';
     var title = isDest ? item.dest_name : (item.guide_title || item.post_title || '已下架内容');
     var cover = isDest ? item.dest_cover : (item.guide_cover || item.post_cover);
-    var href = isDest ? 'destination-detail.html?id=' + item.target_id : 'guide-detail.html?id=' + item.target_id;
+    var href = isDest
+      ? 'destination-detail.html?id=' + item.target_id
+      : (item.target_type === 'post' ? 'post-detail.html?id=' + item.target_id : 'guide-detail.html?id=' + item.target_id);
     var meta = isDest ? ((item.dest_region || '') + ' · 目的地') : (item.target_type === 'guide' ? '攻略' : '游记');
     return '<a class="group overflow-hidden rounded-[18px] border border-line bg-cream transition hover:shadow-card" href="' + href + '">' +
       '<div class="h-32 overflow-hidden bg-[#A8B49A]">' + (cover ? '<img alt="" class="h-full w-full object-cover transition group-hover:scale-105" src="' + SH.img(cover) + '">' : '') + '</div>' +
@@ -115,12 +117,70 @@
     host.innerHTML = items.slice(0, 3).map(favoriteCard).join('');
   }
 
+  function fillProfileStats(stats) {
+    var posts = Number(stats.posts || 0);
+    var likes = Number(stats.likes || 0);
+    var favs = Number(stats.favorites || 0);
+    var cities = Number(stats.cities || 0);
+    var comments = Number(stats.comments || 0);
+    var points = Number(stats.totalOrders || 0) * 100 + posts * 80 + comments * 10 + favs * 5;
+    var level = Math.min(6, 1 + Math.floor(points / 300));
+    var next = level >= 6 ? points : level * 300;
+    var remain = Math.max(0, next - points);
+
+    var set = function (id, value) { var el = document.getElementById(id); if (el) el.textContent = value; };
+    set('statPosts', posts);
+    set('statLikes', likes);
+    set('statFavs', favs);
+    set('statCities', cities);
+    set('heroCities', cities);
+    set('storySummaryPosts', posts);
+    set('storySummaryLikes', likes);
+    set('levelText', 'Lv.' + level);
+    set('levelHint', level >= 6 ? '已达到最高等级' : '距 Lv.' + (level + 1) + ' 还差 ' + remain + ' 足迹');
+    var bar = document.getElementById('levelBar');
+    if (bar) bar.style.width = (level >= 6 ? 100 : Math.round(((points % 300) / 300) * 100)) + '%';
+
+    var user = SH.session.user() || {};
+    set('heroUsername', user.username || 'traveler');
+
+    var badge = document.getElementById('orderBadge');
+    if (badge) {
+      var pending = stats.byStatus && stats.byStatus.pending ? Number(stats.byStatus.pending) : 0;
+      badge.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
+    }
+  }
+
+  function fillTags(destinations) {
+    var host = document.getElementById('profileTags');
+    if (!host) return;
+    var regions = [];
+    (destinations || []).forEach(function (item) {
+      var region = item.dest_region || '';
+      if (region && regions.indexOf(region) < 0) regions.push(region);
+    });
+    if (!regions.length) {
+      host.innerHTML = '<span class="text-[8px] text-ink/30">收藏目的地后会自动生成兴趣标签</span>';
+      return;
+    }
+    host.innerHTML = regions.slice(0, 4).map(function (region) {
+      return '<span class="rounded-full bg-sand px-2.5 py-1 text-[8px] text-ink/45">#' + SH.esc(region) + '</span>';
+    }).join('');
+  }
+
   async function loadOverview() {
+    var todayNode = document.getElementById('todayText');
+    if (todayNode) {
+      var now = new Date();
+      todayNode.textContent = '今天是 ' + now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日';
+    }
     try {
       var stats = await SH.API.myStats();
       setStat('orders', stats.totalOrders);
       setStat('favorites', stats.favorites);
       setStat('posts', stats.posts);
+      fillProfileStats(stats);
       var ordersRes = await SH.API.orders();
       var orders = ordersRes.items || [];
       var upcoming = orders
@@ -129,7 +189,9 @@
         .filter(function (o) { var d = daysUntil(o.check_in); return d === null || d >= 0; })[0] || null;
       renderNextTrip(upcoming);
       var favRes = await SH.API.favorites();
-      renderRecentFavorites(favRes.items || []);
+      var favItems = favRes.items || [];
+      renderRecentFavorites(favItems);
+      fillTags(favItems.filter(function (i) { return i.target_type === 'destination'; }));
     } catch (err) {
       SH.toast(err.message, 'error');
     }
@@ -285,11 +347,14 @@
           var title = item.guide_title || item.post_title || '已下架内容';
           var cover = item.guide_cover || item.post_cover;
           var typeText = item.target_type === 'guide' ? '攻略' : '游记';
+          var detailHref = item.target_type === 'post'
+            ? 'post-detail.html?id=' + item.target_id
+            : 'guide-detail.html?id=' + item.target_id;
           return '<div class="group flex items-center gap-4 rounded-[18px] border border-line bg-cream p-3 transition hover:shadow-card">' +
-            '<a class="h-20 w-24 shrink-0 overflow-hidden rounded-[13px] bg-[#B29B7F]" href="guide-detail.html?id=' + item.target_id + '">' +
+            '<a class="h-20 w-24 shrink-0 overflow-hidden rounded-[13px] bg-[#B29B7F]" href="' + detailHref + '">' +
             (cover ? '<img alt="" class="h-full w-full object-cover" src="' + SH.img(cover) + '">' : '') + '</a>' +
             '<div class="min-w-0 flex-1"><p class="text-[8px] text-ink/35">' + typeText + '</p>' +
-            '<a class="mt-1 block font-display text-[17px] font-semibold" href="guide-detail.html?id=' + item.target_id + '">' + SH.esc(title) + '</a>' +
+            '<a class="mt-1 block font-display text-[17px] font-semibold" href="' + detailHref + '">' + SH.esc(title) + '</a>' +
             '<p class="mt-1 text-[8px] text-ink/35">' + SH.fmtDate(item.created_at) + ' 收藏</p></div>' +
             '<button class="mr-2 text-ink/25 transition hover:text-coral" data-unfav="' + item.target_type + ':' + item.target_id + '" type="button"><iconify-icon icon="mdi:heart-off-outline"></iconify-icon></button></div>';
         }).join('')
@@ -460,6 +525,75 @@
     });
   }
 
+  /* ---------------- 通知偏好（存库） ---------------- */
+  async function bootNotifications() {
+    var map = { setNotifyOrder: 'notifyOrder', setNotifyPromo: 'notifyPromo', setNotifyComment: 'notifyComment' };
+    try {
+      var data = await SH.API.settings();
+      Object.keys(map).forEach(function (id) {
+        var input = document.getElementById(id);
+        if (input) input.checked = Boolean(data[map[id]]);
+      });
+      if (data && data.coverImage) {
+        var cover = document.getElementById('profileCover');
+        if (cover) cover.setAttribute('src', SH.img(data.coverImage));
+      }
+    } catch (err) { /* 未登录时由 guard 处理 */ }
+
+    Object.keys(map).forEach(function (id) {
+      var input = document.getElementById(id);
+      if (!input) return;
+      input.addEventListener('change', async function () {
+        var payload = {};
+        payload[map[id]] = input.checked;
+        try { await SH.API.saveSettings(payload); SH.toast('通知偏好已保存'); }
+        catch (err) { SH.toast(err.message, 'error'); }
+      });
+    });
+  }
+
+  /* ---------------- 封面 / 分享（U46：按钮不再无反应） ---------------- */
+  var coverButton = document.getElementById('coverButton');
+  if (coverButton) {
+    var coverInput = document.createElement('input');
+    coverInput.type = 'file';
+    coverInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    coverInput.className = 'hidden';
+    document.body.appendChild(coverInput);
+    coverButton.addEventListener('click', function () { coverInput.click(); });
+    coverInput.addEventListener('change', async function () {
+      var file = coverInput.files && coverInput.files[0];
+      coverInput.value = '';
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { SH.toast('图片不能超过 5MB', 'warn'); return; }
+      coverButton.disabled = true;
+      try {
+        var uploaded = await SH.API.upload([file]);
+        var url = uploaded && uploaded.urls && uploaded.urls[0];
+        if (!url) throw new Error('上传未返回图片地址');
+        var cover = document.getElementById('profileCover');
+        if (cover) cover.setAttribute('src', SH.img(url));
+        await SH.API.saveSettings({ coverImage: url });
+        SH.toast('封面已更新');
+      } catch (err) {
+        SH.toast((err && err.message) || '封面上传失败', 'error');
+      } finally {
+        coverButton.disabled = false;
+      }
+    });
+  }
+  var shareProfile = document.getElementById('shareProfile');
+  if (shareProfile) {
+    shareProfile.addEventListener('click', async function () {
+      var url = location.href;
+      try {
+        if (navigator.share) { await navigator.share({ title: '山海行 · 旅人主页', url: url }); return; }
+        await navigator.clipboard.writeText(url);
+        SH.toast('主页链接已复制');
+      } catch (err) { SH.toast('复制失败，请手动复制地址栏链接', 'warn'); }
+    });
+  }
+
   /* ---------------- 启动 ---------------- */
   if (window.SH && SH.site && SH.site.guard) {
     if (SH.site.guard('user') === false) return; // 未登录，site.js 已跳转登录页
@@ -468,4 +602,5 @@
   bootSettings();
   loadOverview();
   loadOrders('all');
+  bootNotifications();
 })();

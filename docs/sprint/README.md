@@ -9,7 +9,8 @@ one burn-up chart, so it can be posted as one article without splitting the stor
 | `sprint-essay.md` | The essay: abstract → sprint design → burn-up → what was built → code check-ins → test results → PSP → difficulties → retrospective → future work → conclusion → references |
 | `burnup.png` | Figure 1, the burn-up chart with all four checkpoints marked (46 / 82 / 108 / 120 SP) |
 | `issues.md` | Issue index (35 issues, 120 SP, owners, the commit that closes each one) — the source every check-in table cites |
-| `test-report.md` | Full test sheet: 43 automated assertions, 20 manual cases, defect log, reproduction commands |
+| `test-report.md` | Historical test sheet: 43 numbered automated cases, 20 manual cases and defect log |
+| `final-audit.md` | Current source traceability and reconciliation with historical results |
 
 Screenshots referenced by the essay are in [`../screenshots/`](../screenshots/) (18 captures, all taken on the
 running system with MySQL and the Node server up).

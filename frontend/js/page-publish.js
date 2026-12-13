@@ -22,12 +22,9 @@
   var tagCheck = document.getElementById('tagCheck');
 
   var postId = Number(SH.query('id')) || null;
-  var coverUrl = 'assets/img/generated_images_2026-10-29_3f8351023827413cb8394c99b14819c4.jpg';
-  var photoUrls = [
-    'assets/img/generated_images_2026-10-29_7995931c8e4d4a96b308d16fa7645cd3.jpg',
-    'assets/img/generated_images_2026-10-29_9f1085029921485c92917f3f402e61f3.jpg',
-    'assets/img/generated_images_2026-10-29_de6cb7ad67684c3ba7a580c22c300d49.jpg'
-  ];
+  // 不再预置示例封面与照片：没选就是没选，避免“默认 3 张图被一起发布”（U38）
+  var coverUrl = '';
+  var photoUrls = [];
   var saving = false;
 
   function toast(message, type) { SH.toast(message, type); }
@@ -108,7 +105,12 @@
       try {
         var data = await SH.API.upload([file]);
         coverUrl = (data.urls || [])[0] || '';
-        if (coverUrl && coverImage) coverImage.src = SH.img(coverUrl);
+        if (coverUrl && coverImage) {
+          coverImage.src = SH.img(coverUrl);
+          coverImage.classList.remove('hidden');
+          var ph = document.getElementById('coverPlaceholder');
+          if (ph) ph.classList.add('hidden');
+        }
         coverFileName.textContent = '当前封面：' + file.name + '（已保存到服务器）';
         toast('封面已上传');
       } catch (err) {
@@ -211,13 +213,19 @@
 
   /* ---------- 保存 ---------- */
   function payload(status) {
+    // 只存纯文本，避免把 contenteditable 的 HTML 直接塞进数据库后到处显示标签（U39）
+    var text = currentText();
+    var visibilityEl = document.getElementById('visibilitySelect');
+    var policyEl = document.getElementById('commentPolicy');
     return {
       title: storyTitle.value.trim(),
-      content: storyContent.innerHTML,
+      content: text,
       destinationId: destSelect && destSelect.value ? Number(destSelect.value) : null,
       tags: selectedTags(),
       images: (coverUrl ? [coverUrl] : []).concat(photoUrls),
-      status: status
+      status: status,
+      visibility: visibilityEl ? visibilityEl.value : 'public',
+      commentsEnabled: policyEl ? policyEl.value === 'open' : true
     };
   }
 
@@ -271,7 +279,7 @@
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     var viewLink = document.getElementById('modalViewLink');
-    if (viewLink && postId) viewLink.href = 'guide-detail.html?id=' + postId;
+    if (viewLink && postId) viewLink.href = 'post-detail.html?id=' + postId;
   };
 
   window.closePublishModal = function () {
@@ -295,7 +303,16 @@
       storyTitle.value = post.title || '';
       storyContent.innerHTML = post.content || '';
       coverUrl = post.cover_image || '';
-      if (coverUrl && coverImage) coverImage.src = SH.img(coverUrl);
+      if (coverUrl && coverImage) {
+        coverImage.src = SH.img(coverUrl);
+        coverImage.classList.remove('hidden');
+        var ph = document.getElementById('coverPlaceholder');
+        if (ph) ph.classList.add('hidden');
+      }
+      var visibilityEl = document.getElementById('visibilitySelect');
+      if (visibilityEl && post.visibility) visibilityEl.value = post.visibility;
+      var policyEl = document.getElementById('commentPolicy');
+      if (policyEl) policyEl.value = Number(post.comments_enabled) === 0 ? 'closed' : 'open';
       if (destSelect && post.destination_id) destSelect.value = String(post.destination_id);
       photoUrls = (post.images || []).filter(function (url) { return url !== coverUrl; }).slice(0, 9);
       if (post.status === 'published') {

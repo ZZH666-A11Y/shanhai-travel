@@ -1,5 +1,5 @@
 /* =========================================================================
- * ShanHai-Travel Ver4.0 · 目的地列表页
+ * ShanHai-Travel Ver5.1 · 目的地列表页
  * 依赖 js/api.js（window.SH）。筛选 / 排序 / 分页全部由服务端完成。
  * ========================================================================= */
 (function (global) {
@@ -27,6 +27,38 @@
   var searchTimer = null;
 
   function $(id) { return document.getElementById(id); }
+
+  /* 把筛选条件写进地址栏，刷新/分享后能还原（U15） */
+  function readUrlState() {
+    var params = new URLSearchParams(location.search);
+    var q = params.get('q');
+    var from = params.get('from');
+    var to = params.get('to');
+    var region = params.get('region');
+    var category = params.get('category');
+    var sort = params.get('sort');
+    var page = Number(params.get('page'));
+    if (q) state.q = q;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from || '')) state.from = from;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to || '')) state.to = to;
+    if (region) state.region = region;
+    if (category) state.category = category;
+    if (sort) state.sort = sort;
+    if (page > 0) state.page = page;
+  }
+
+  function syncUrl() {
+    var params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.from) params.set('from', state.from);
+    if (state.to) params.set('to', state.to);
+    if (state.region !== 'all') params.set('region', state.region);
+    if (state.category !== 'all') params.set('category', state.category);
+    if (state.sort !== 'default') params.set('sort', state.sort);
+    if (state.page > 1) params.set('page', String(state.page));
+    var query = params.toString();
+    history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+  }
 
   function cacheEls() {
     el.grid = $('destinationGrid');
@@ -214,7 +246,23 @@
     return params;
   }
 
+  function validateDates() {
+    var today = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var min = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+    [el.dateFrom, el.dateTo].forEach(function (input) { if (input) input.min = min; });
+
+    if (state.from && state.from < min) { state.from = min; if (el.dateFrom) el.dateFrom.value = min; SH.toast('出发日期不能早于今天，已调整为今天', 'warn'); }
+    if (state.from && state.to && state.to < state.from) {
+      state.to = state.from;
+      if (el.dateTo) el.dateTo.value = state.from;
+      SH.toast('返程日期不能早于出发日期，已自动对齐', 'warn');
+    }
+  }
+
   function load() {
+    validateDates();
+    syncUrl();
     var seq = state.seq += 1;
     setLoading(true);
     SH.API.destinations(buildParams()).then(function (data) {
@@ -272,13 +320,13 @@
     if (!el.dateHint) return;
     var calendarIcon = icon('mdi:calendar-check-outline', 'text-[14px] text-coral');
     if (!state.from || !state.to) {
-      el.dateHint.innerHTML = calendarIcon + '<span>选择出发与返程日期，按当季可预订筛选景点</span>';
+      el.dateHint.innerHTML = calendarIcon + '<span>选择出发与返程日期，筛选该时段内开放预订的目的地</span>';
       return;
     }
     var fromText = state.from.slice(5).replace('-', ' 月 ');
     var toText = state.to.slice(5).replace('-', ' 月 ');
     el.dateHint.innerHTML = calendarIcon
-      + '<span>按 ' + fromText + ' 日 - ' + toText + ' 日 出发筛选，展示当季可预订的景点</span>'
+      + '<span>展示开放预订区间与 ' + fromText + ' 日 - ' + toText + ' 日有交集的目的地</span>'
       + '<span class="rounded-full bg-[#E7F0E8] px-2 py-0.5 font-medium text-pine">' + SH.esc(state.from) + ' → ' + SH.esc(state.to) + '</span>';
   }
 
@@ -373,6 +421,11 @@
   function init() {
     cacheEls();
     if (!el.grid) return;
+    readUrlState();
+    if (el.search && state.q) el.search.value = state.q;
+    if (el.sort && state.sort) el.sort.value = state.sort;
+    if (el.dateFrom && state.from) el.dateFrom.value = state.from;
+    if (el.dateTo && state.to) el.dateTo.value = state.to;
     bindEvents();
     setActiveChips(regionChips, 'data-region', state.region);
     setActiveChips(categoryChips, 'data-category', state.category);
