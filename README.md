@@ -29,7 +29,6 @@
 - [9. Deployment](#9-deployment)
 - [10. Documentation](#10-documentation)
 - [11. Known limitations](#11-known-limitations)
-- [12. Team](#12-team)
 
 ---
 

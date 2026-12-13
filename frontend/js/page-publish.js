@@ -40,31 +40,83 @@
     wordCount.textContent = count;
     readTime.textContent = Math.max(1, Math.ceil(count / 400));
     editorPlaceholder.classList.toggle('hidden', text.length > 0);
+    updateChecklist();
     updateDraftState();
   }
 
   function updateDraftState() {
     if (!saveStatus) return;
+    var hasInput = currentText().length > 0 || storyTitle.value.trim().length > 0;
+    if (!hasInput) {
+      saveStatus.classList.add('hidden');
+      saveStatus.classList.remove('flex');
+      saveStatus.style.display = 'none';
+      return;
+    }
     saveStatus.classList.remove('hidden');
     saveStatus.classList.add('flex');
+    saveStatus.style.display = '';
     saveStatus.innerHTML = '<iconify-icon class="text-[15px] text-pine" icon="mdi:cloud-sync-outline"></iconify-icon>本地已缓存，点“保存草稿”写入数据库';
     if (autoSaveLabel) autoSaveLabel.textContent = '编辑中 ' + new Date().toTimeString().slice(0, 5);
   }
 
   storyContent.addEventListener('input', updateCounters);
-  storyContent.addEventListener('focus', function () { editorPlaceholder.classList.add('hidden'); });
   storyContent.addEventListener('blur', updateCounters);
 
   storyTitle.addEventListener('input', function () {
-    document.getElementById('previewTitle').textContent = storyTitle.value.trim() || '未命名旅行故事';
     updatePreviewMeta();
+    updateChecklist();
   });
 
   function updatePreviewMeta() {
-    var destination = destSelect && destSelect.selectedOptions[0] ? destSelect.selectedOptions[0].dataset.label : '';
+    var option = destSelect && destSelect.selectedOptions[0];
+    var destination = option && option.dataset ? (option.dataset.label || '') : '';
     var count = currentText().replace(/\s/g, '').length;
+    var title = storyTitle.value.trim();
+    var titleEl = document.getElementById('previewTitle');
+    titleEl.textContent = title || '你的标题会显示在这里';
+    titleEl.classList.toggle('text-ink/40', !title);
+    var capEl = document.getElementById('coverCaption');
+    if (capEl) capEl.textContent = title || '你的游记标题';
     document.getElementById('previewMeta').textContent =
-      (destination ? destination + ' · ' : '') + '约 ' + Math.max(1, Math.ceil(count / 400)) + ' 分钟阅读';
+      (destination ? destination + ' · ' : '选择目的地后显示 · ') + '约 ' + Math.max(1, Math.ceil(count / 400)) + ' 分钟阅读';
+  }
+
+  function renderPreviewCover() {
+    var box = document.getElementById('previewCoverBox');
+    var img = document.getElementById('previewCover');
+    var hint = document.getElementById('previewCoverHint');
+    if (!box || !img) return;
+    if (coverUrl) {
+      img.src = SH.img(coverUrl);
+      img.classList.remove('hidden');
+      if (hint) hint.classList.add('hidden');
+    } else {
+      img.removeAttribute('src');
+      img.classList.add('hidden');
+      if (hint) hint.classList.remove('hidden');
+    }
+  }
+
+  /* 发布清单按真实状态勾选，用户把内容填完才会变成 4 / 4 */
+  function updateChecklist() {
+    var items = [
+      { el: document.getElementById('checkTitle'), done: storyTitle.value.trim().length > 0 },
+      { el: document.getElementById('checkCover'), done: !!coverUrl },
+      { el: document.getElementById('checkBody'), done: currentText().replace(/\s/g, '').length >= 30 },
+      { el: document.getElementById('tagCheck'), done: selectedTags().length > 0 }
+    ];
+    var done = 0;
+    items.forEach(function (item) {
+      if (!item.el) return;
+      if (item.done) done += 1;
+      item.el.classList.toggle('text-pine', item.done);
+      item.el.classList.toggle('text-ink/30', !item.done);
+      var icon = item.el.querySelector('iconify-icon');
+      if (icon) icon.setAttribute('icon', item.done ? 'mdi:check-circle' : 'mdi:circle-outline');
+    });
+    var progress = document.getElementById('checkProgress');
+    if (progress) progress.textContent = done + ' / 4';
   }
 
   /* ---------- 富文本工具栏 ---------- */
@@ -84,10 +136,12 @@
   function fillDestinations(items) {
     if (!destSelect) return;
     var current = destSelect.value;
-    destSelect.innerHTML = items.map(function (d) {
+    var placeholder = '<option data-label="" value="">选择目的地（可选）</option>';
+    destSelect.innerHTML = placeholder + items.map(function (d) {
       return '<option data-label="' + SH.escapeAttr(destinationLabel(d)) + '" value="' + d.id + '">' + SH.esc(destinationLabel(d)) + '</option>';
     }).join('');
     if (current) destSelect.value = current;
+    if (destSelect.selectedIndex < 0) destSelect.selectedIndex = 0; // 旧静态项对不上时回到"选择目的地"
     updatePreviewMeta();
   }
 
@@ -112,6 +166,8 @@
           if (ph) ph.classList.add('hidden');
         }
         coverFileName.textContent = '当前封面：' + file.name + '（已保存到服务器）';
+        renderPreviewCover();
+        updateChecklist();
         toast('封面已上传');
       } catch (err) {
         coverFileName.textContent = '上传失败：' + err.message;
@@ -175,10 +231,7 @@
   function syncTagUi() {
     var picked = selectedTags().length;
     tagHint.textContent = '已选 ' + picked + ' 个，还可以选择 ' + Math.max(0, 5 - picked) + ' 个';
-    var done = picked > 0;
-    tagCheck.classList.toggle('text-pine', done);
-    tagCheck.classList.toggle('text-ink/30', !done);
-    tagCheck.innerHTML = '<iconify-icon class="text-[15px]" icon="' + (done ? 'mdi:check-circle' : 'mdi:circle-outline') + '"></iconify-icon>选择标签';
+    updateChecklist();
   }
 
   tagButtons.forEach(function (tag) {
@@ -247,6 +300,7 @@
       postId = postId || (result && result.id) || null;
       saveStatus.classList.remove('hidden');
       saveStatus.classList.add('flex');
+      saveStatus.style.display = '';
       saveStatus.innerHTML = '<iconify-icon class="text-[15px] text-pine" icon="mdi:cloud-check-outline"></iconify-icon>' +
         (status === 'draft' ? '草稿已保存到数据库' : '已发布');
       if (autoSaveLabel) autoSaveLabel.textContent = '保存于 ' + new Date().toTimeString().slice(0, 5);
@@ -320,6 +374,7 @@
       }
       applyTags(post.tagList || post.tags || []);
       renderPhotos();
+      renderPreviewCover();
       updateCounters();
       updatePreviewMeta();
       document.getElementById('previewTitle').textContent = post.title || '未命名旅行故事';
@@ -333,6 +388,7 @@
   /* ---------- 启动 ---------- */
   syncTagUi();
   renderPhotos();
+  renderPreviewCover();
   updateCounters();
   updatePreviewMeta();
   loadExisting();

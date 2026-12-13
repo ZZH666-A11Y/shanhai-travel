@@ -79,22 +79,22 @@
 <div class="absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/5 to-transparent"></div>
 <div class="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-ink/30 px-3 py-1.5 text-[8px] text-white backdrop-blur"><iconify-icon icon="mdi:image-outline"></iconify-icon>封面图 · 建议 16:9</div>
 <div class="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
-<div class="text-white"><p class="text-[8px] uppercase tracking-[0.22em] text-white/60">封面预览</p><p class="mt-1 font-display text-[21px] font-semibold">喜洲稻田 · 十月的风</p></div>
+<div class="text-white"><p class="text-[8px] uppercase tracking-[0.22em] text-white/60">封面预览</p><p class="mt-1 font-display text-[21px] font-semibold" id="coverCaption">你的游记标题</p></div>
 <button class="flex h-9 items-center gap-2 rounded-full bg-cream/90 px-4 text-[9px] font-semibold text-ink backdrop-blur transition hover:bg-sun" onclick="document.getElementById('coverInput').click()" type="button"><iconify-icon class="text-[15px]" icon="mdi:camera-outline"></iconify-icon>更换封面</button>
 </div>
 <input accept="image/*" class="hidden" id="coverInput" type="file">
 </div>
-<div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[8px] text-ink/35"><span id="coverFileName">当前封面：xizhou-ricefield.jpg</span><span>推荐尺寸 1600 × 900 px，小于 5MB</span></div>
+<div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[8px] text-ink/35"><span id="coverFileName">尚未选择封面</span><span>推荐尺寸 1600 × 900 px，小于 5MB</span></div>
 </section>
 <section class="rounded-[28px] border border-line bg-cream p-5 sm:p-7">
 <div class="flex items-center justify-between border-b border-line pb-3">
 <div class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-coral"></span><span class="text-[9px] font-semibold uppercase tracking-[0.2em] text-ink/45">故事编辑器</span></div>
-<span class="text-[8px] text-ink/30" id="autoSaveLabel">自动保存于 12:14</span>
+<span class="text-[8px] text-ink/30" id="autoSaveLabel">尚未开始编辑</span>
 </div>
-<input class="mt-5 w-full bg-transparent font-display text-[28px] font-semibold leading-[1.45] outline-none placeholder:text-ink/25 sm:text-[34px]" id="storyTitle" placeholder="给这段旅程起一个标题…" type="text" value="在大理住进风里，把四天过成一场慢动作">
+<input class="mt-5 w-full bg-transparent font-display text-[28px] font-semibold leading-[1.45] outline-none placeholder:text-ink/25 sm:text-[34px]" id="storyTitle" placeholder="给这段旅程起一个标题…" type="text">
 <div class="mt-4 flex flex-wrap gap-2">
-<label class="flex h-9 items-center gap-1.5 rounded-full bg-sand px-3 text-[9px] text-ink/55"><iconify-icon class="text-[14px] text-pine" icon="mdi:map-marker-outline"></iconify-icon><select class="cursor-pointer bg-transparent outline-none" id="storyDestination"><option>云南 · 大理</option><option>福建 · 泉州</option><option>新疆 · 阿勒泰</option><option>福建 · 厦门</option><option>江西 · 婺源</option></select></label>
-<label class="flex h-9 items-center gap-1.5 rounded-full bg-sand px-3 text-[9px] text-ink/55"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-range"></iconify-icon><input class="w-[110px] bg-transparent outline-none" type="text" value="2026.10.17 - 10.21"></label>
+<label class="flex h-9 items-center gap-1.5 rounded-full bg-sand px-3 text-[9px] text-ink/55"><iconify-icon class="text-[14px] text-pine" icon="mdi:map-marker-outline"></iconify-icon><select class="min-w-[128px] cursor-pointer bg-transparent outline-none" id="storyDestination"><option>云南 · 大理</option><option>福建 · 泉州</option><option>新疆 · 阿勒泰</option><option>福建 · 厦门</option><option>江西 · 婺源</option></select></label>
+<label class="flex h-9 items-center gap-1.5 rounded-full bg-sand px-3 text-[9px] text-ink/55"><iconify-icon class="text-[14px] text-pine" icon="mdi:calendar-range"></iconify-icon><input class="w-[150px] bg-transparent outline-none placeholder:text-ink/30" id="storyDates" placeholder="出发 - 返程（可选）" type="text"></label>
 <span class="flex h-9 items-center gap-1.5 rounded-full bg-[#E7F0E8] px-3 text-[9px] font-medium text-pine"><iconify-icon class="text-[14px]" icon="mdi:check-circle-outline"></iconify-icon>原创旅行记录</span>
 </div>
 <div class="mt-5 flex flex-wrap items-center gap-1 rounded-xl border border-line bg-[#FBF8F1] px-2 py-1.5">
@@ -111,19 +111,13 @@
 <button aria-label="重做" class="toolbar-btn" onclick="formatText('redo')" type="button"><iconify-icon icon="mdi:redo"></iconify-icon></button>
 </div>
 <div class="relative mt-4">
-<div class="pointer-events-none absolute left-0 top-1 hidden text-[13px] leading-8 text-ink/25" id="editorPlaceholder">从出发那天写起……</div>
-<div class="min-h-[330px] outline-none" contenteditable="true" id="storyContent">
-<p class="text-[13px] leading-8 text-ink/58">从大理站出来，风先替我接了行李。出租车沿大丽路往喜洲开，左手是苍山，右手是洱海，云影一路落在车窗上。那一刻我就知道，这趟不需要排得太满。</p>
-<p class="mt-4 text-[13px] leading-8 text-ink/58">四天里，我没有去所有“必去”的地方。只在古城吃了一顿很慢的早饭，在喜洲的稻田边骑了两圈车，去海舌公园等了一场日落，最后一天上苍山走了一小段路。</p>
-<h2 class="mt-6 font-display text-[22px] font-semibold">喜洲的下午，应该交给稻田</h2>
-<p class="mt-3 text-[13px] leading-8 text-ink/58">从古城打车到才村，租了一辆带电量的小电驴。原计划骑到喜洲，结果刚上生态廊道就被风景绊住：左手是湖，右手是稻田，云低得像可以伸手碰到。</p>
-<p class="mt-4 text-[13px] leading-8 text-ink/58">喜洲古镇比想象中安静。从侧门绕进去，避开主街的人流，沿巷子走能看到很多保存很好的白族民居。转角那家破酥粑粑刚出炉，外皮酥得掉渣，玫瑰馅有一点点甜。</p>
-</div>
+<div class="pointer-events-none absolute inset-x-0 top-1 space-y-2 text-[13px] leading-8 text-ink/25" id="editorPlaceholder"><p>从这里开始写：什么时间、和谁、怎么到的那里？</p><p>第二段可以写旅途里的一个具体场景，比"这次去了……"更吸引人。</p><p>想分小节就点上面的 H2，加一张照片就点「插入图片」。</p><p>至少写 30 字才能发布，草稿可以随时保存。</p></div>
+<div class="min-h-[330px] outline-none" contenteditable="true" id="storyContent"></div>
 </div>
 <div class="mt-5 flex items-center justify-between border-t border-line pt-3 text-[8px] text-ink/30"><span class="flex items-center gap-1"><iconify-icon class="text-[13px]" icon="mdi:information-outline"></iconify-icon>支持自动保存，草稿仅自己可见</span><span><span id="wordCount">0</span> 字 · 约 <span id="readTime">1</span> 分钟阅读</span></div>
 </section>
 <section class="rounded-[26px] border border-line bg-cream p-5 sm:p-6">
-<div class="flex items-center justify-between"><div><h2 class="font-display text-[21px] font-semibold">旅途照片</h2><p class="mt-1 text-[9px] text-ink/40">最多上传 9 张，建议选择有故事感的瞬间。</p></div><span class="text-[9px] text-ink/35" id="photoCount">3 / 9</span></div>
+<div class="flex items-center justify-between"><div><h2 class="font-display text-[21px] font-semibold">旅途照片</h2><p class="mt-1 text-[9px] text-ink/40">最多上传 9 张，建议选择有故事感的瞬间。</p></div><span class="text-[9px] text-ink/35" id="photoCount">0 / 9</span></div>
 <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" id="photoGrid"></div>
 <input accept="image/*" class="hidden" id="photoInput" multiple="" type="file">
 </section>
@@ -131,24 +125,24 @@
 <h2 class="font-display text-[21px] font-semibold">给故事加几个标签</h2>
 <p class="mt-1 text-[9px] text-ink/40">最多选择 5 个，帮助更多同频的旅人找到你。</p>
 <div class="mt-4 flex flex-wrap gap-2" id="tagGroup">
-<button class="story-tag rounded-full bg-pine px-3.5 py-2 text-[9px] font-medium text-cream transition" data-selected="true" data-tag="" type="button">#大理慢行</button>
-<button class="story-tag rounded-full bg-pine px-3.5 py-2 text-[9px] font-medium text-cream transition" data-selected="true" data-tag="" type="button">#洱海骑行</button>
-<button class="story-tag rounded-full bg-pine px-3.5 py-2 text-[9px] font-medium text-cream transition" data-selected="true" data-tag="" type="button">#秋日旅行</button>
+<button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-selected="false" data-tag="#大理慢行" type="button">#大理慢行</button>
+<button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-selected="false" data-tag="#洱海骑行" type="button">#洱海骑行</button>
+<button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-selected="false" data-tag="#秋日旅行" type="button">#秋日旅行</button>
 <button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-tag="" type="button">#住宿推荐</button>
 <button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-tag="" type="button">#小众路线</button>
 <button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-tag="" type="button">#在地美食</button>
 <button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-tag="" type="button">#两人旅行</button>
 <button class="story-tag rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[9px] font-medium text-ink/50 transition hover:border-pine hover:text-pine" data-tag="" type="button">#摄影记录</button>
 </div>
-<p class="mt-3 text-[8px] text-ink/30" id="tagHint">已选 3 个，还可以选择 2 个</p>
+<p class="mt-3 text-[8px] text-ink/30" id="tagHint">已选 0 个，还可以选择 5 个</p>
 </section>
 </div>
 <aside class="space-y-4 lg:sticky lg:top-[100px] lg:self-start">
 <div class="rounded-[24px] border border-line bg-cream p-5">
 <div class="flex items-center justify-between"><h2 class="text-[11px] font-semibold">读者预览</h2><span class="rounded-full bg-sand px-2 py-1 text-[7px] text-ink/35">实时</span></div>
 <div class="mt-4 overflow-hidden rounded-[18px] border border-line bg-white">
-<div class="h-28 bg-[#93A99B]"><img alt="Preview cover of Dali rice field story" class="h-full w-full object-cover" src="assets/img/generated_images_2026-10-29_76ff49cb734948c9a4df90dff603b6ba.jpg"></div>
-<div class="p-4"><p class="text-[8px] font-semibold uppercase tracking-[0.16em] text-coral">Slow travel</p><h3 class="mt-1.5 font-display text-[16px] font-semibold leading-6" id="previewTitle">在大理住进风里，把四天过成一场慢动作</h3><p class="mt-2 text-[8px] text-ink/35" id="previewMeta">云南 · 大理 · 5 分钟阅读</p></div>
+<div class="relative h-28 bg-[#E7E1D4]" id="previewCoverBox"><img alt="" class="hidden h-full w-full object-cover" id="previewCover"><span class="absolute inset-0 grid place-items-center text-[9px] text-ink/30" id="previewCoverHint">上传封面后在这里预览</span></div>
+<div class="p-4"><p class="text-[8px] font-semibold uppercase tracking-[0.16em] text-coral">Slow travel</p><h3 class="mt-1.5 font-display text-[16px] font-semibold leading-6 text-ink/40" id="previewTitle">你的标题会显示在这里</h3><p class="mt-2 text-[8px] text-ink/35" id="previewMeta">选择目的地后显示 · 约 1 分钟阅读</p></div>
 </div>
 <p class="mt-3 text-center text-[8px] leading-4 text-ink/30">发布后将同步展示在攻略游记与个人主页</p>
 </div>
@@ -169,12 +163,12 @@
 </ul>
 </div>
 <div class="rounded-[24px] border border-line bg-cream p-5">
-<div class="flex items-center justify-between"><h2 class="text-[11px] font-semibold">发布清单</h2><span class="text-[8px] text-ink/35" id="checkProgress">3 / 4</span></div>
+<div class="flex items-center justify-between"><h2 class="text-[11px] font-semibold">发布清单</h2><span class="text-[8px] text-ink/35" id="checkProgress">0 / 4</span></div>
 <div class="mt-3 space-y-2.5 text-[9px]">
-<p class="check-item flex items-center gap-2 text-pine"><iconify-icon class="text-[15px]" icon="mdi:check-circle"></iconify-icon>添加标题</p>
-<p class="check-item flex items-center gap-2 text-pine"><iconify-icon class="text-[15px]" icon="mdi:check-circle"></iconify-icon>上传封面</p>
-<p class="check-item flex items-center gap-2 text-pine"><iconify-icon class="text-[15px]" icon="mdi:check-circle"></iconify-icon>写下正文</p>
-<p class="check-item flex items-center gap-2 text-pine" id="tagCheck"><iconify-icon class="text-[15px]" icon="mdi:check-circle"></iconify-icon>选择标签</p>
+<p class="check-item flex items-center gap-2 text-ink/30" id="checkTitle"><iconify-icon class="text-[15px]" icon="mdi:circle-outline"></iconify-icon>添加标题</p>
+<p class="check-item flex items-center gap-2 text-ink/30" id="checkCover"><iconify-icon class="text-[15px]" icon="mdi:circle-outline"></iconify-icon>上传封面</p>
+<p class="check-item flex items-center gap-2 text-ink/30" id="checkBody"><iconify-icon class="text-[15px]" icon="mdi:circle-outline"></iconify-icon>写下正文（≥30 字）</p>
+<p class="check-item flex items-center gap-2 text-ink/30" id="tagCheck"><iconify-icon class="text-[15px]" icon="mdi:circle-outline"></iconify-icon>选择标签</p>
 </div>
 </div>
 <button class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral text-[11px] font-semibold text-white shadow-card transition hover:bg-[#D95530]" onclick="openPublishModal()" type="button"><iconify-icon class="text-[17px]" icon="mdi:send-outline"></iconify-icon>发布这篇游记</button>
@@ -188,7 +182,7 @@
 <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#E7F0E8] text-pine"><iconify-icon class="text-[36px]" icon="mdi:send-check"></iconify-icon></span>
 <p class="mt-5 text-[9px] font-semibold uppercase tracking-[0.25em] text-coral">游记已发布</p>
 <h2 class="mt-2 font-display text-[28px] font-semibold">你的故事，已经出发</h2>
-<p class="mx-auto mt-2 max-w-[330px] text-[10px] leading-5 text-ink/45">《<span id="modalStoryTitle">在大理住进风里，把四天过成一场慢动作</span>》已发布到山海行，期待它遇见同频的旅人。</p>
+<p class="mx-auto mt-2 max-w-[330px] text-[10px] leading-5 text-ink/45">《<span id="modalStoryTitle"></span>》已发布到山海行，期待它遇见同频的旅人。</p>
 <div class="mt-5 grid grid-cols-3 divide-x divide-line rounded-[18px] bg-sand py-4">
 <div><p class="font-display text-[21px] font-semibold text-pine">0</p><p class="mt-1 text-[8px] text-ink/35">阅读</p></div>
 <div><p class="font-display text-[21px] font-semibold text-pine">0</p><p class="mt-1 text-[8px] text-ink/35">收藏</p></div>
